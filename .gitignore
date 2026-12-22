@@ -1,0 +1,36 @@
+# Virtual environments
+.venv/
+venv/
+ENV/
+
+# Python caches & artifacts
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+dist/
+build/
+
+# Pytest caches
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Playwright auth state & test artifacts
+.auth/
+test-results/
+playwright-report/
+blob-report/
+playwright/.cache/
+
+# Environment files (keep non-secret templates & dev config)
+.env*
+!.env.example
+!05-enterprise-multilayer/config/.env.dev
+
+# OS & IDE files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
