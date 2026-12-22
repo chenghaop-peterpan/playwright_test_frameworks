@@ -18,6 +18,61 @@
 
 ---
 
+## 架構選型決策圖
+
+當團隊準備啟動 Playwright 自動化測試時，可透過以下決策流程快速評估最合適的起點（避免過早過度設計，也避免規模擴大後才被迫重寫）：
+
+```mermaid
+flowchart TD
+    Start["開始選型：評估測試專案規模與團隊需求"] --> Q1{"是否僅為小型專案、POC 或快速 Smoke Test？"}
+    Q1 -- "是" --> A1["01-feature-based (極簡功能導向)"]
+    Q1 -- "否" --> Q2{"是否需要讓 PM / 非技術人員直接閱讀或共同撰寫驗收規格？"}
+    Q2 -- "是" --> A4["04-bdd-pytest (Gherkin BDD + POM)"]
+    Q2 -- "否" --> Q3{"是否需要測試金字塔分層 (API / Mocked UI / E2E / Visual) 與多環境切換？"}
+    Q3 -- "是" --> A5["05-enterprise-multilayer (企業級多層平台)"]
+    Q3 -- "否" --> Q4{"是否為多團隊維護的大型模組化系統 (ERP / HRM / CRM)？"}
+    Q4 -- "是" --> A3["03-vertical-slice (領域驅動垂直切片)"]
+    Q4 -- "否" --> A2["02-classic-pom (經典 POM + Fixtures)"]
+```
+
+---
+
+## 為什麼需要演進？5 大架構痛點與優缺點解析
+
+自動化測試架構沒有「唯一最佳解」，只有**當下最適合團隊與系統複雜度的解**。以下整理各階段的演進動機與取捨：
+
+### 01. Feature-Based Structure（極簡起步）
+- **解決的問題**：快速建立第一批端對端防護網，10 分鐘內即可上線執行。
+- **優點**：目錄直覺、學習曲線近乎零、無多餘抽象層。
+- **演進痛點（何時該升級）**：當相同頁面的 Locator 散落在 10+ 個測試檔中，只要前端改一個按鈕文案或結構，就必須全域搜尋修改；且每個測試重複執行登入流程導致執行時間大幅膨脹。
+
+### 02. Classic POM + Fixtures（業界黃金基準）
+- **解決的問題**：透過 Page Object 與共用 Component（如 `navbar.py`）集中管理頁面定位器與操作邏輯，並藉由 `storage_state` 重用登入狀態大幅縮短測試耗時。
+- **優點**：維護成本低、語意清晰、透過 `conftest.py` 注入 Page Object 讓測試案例專注於業務斷言。
+- **演進痛點（何時該升級）**：當系統擴大到數十個業務模組、多個團隊同時開發時，所有 Page Object 擠在單一 `pages/` 目錄、所有測試擠在單一 `tests/` 目錄，容易產生命名衝突與頻繁的 Git Merge 衝突。
+
+### 03. Vertical Slice / Domain-Driven（多團隊擴展）
+- **解決的問題**：打破水平分層（`pages/`、`tests/`、`data/`），改以業務領域（`auth/`、`pim/`、`leave/`）垂直切分，每個領域自給自足，僅將真正跨模組的元件與 Fixture 抽離至 `shared/` 並透過 `pytest_plugins` 載入。
+- **優點**：高內聚、低耦合；不同團隊可各自負責專屬資料夾（甚至搭配 `CODEOWNERS`），刪除或重構單一業務模組時影響範圍極度明確。
+- **取捨**：初期規範成本較高，需要明確界定「何時該放 `shared/`、何時該留在模組內」，避免 `shared/` 淪為新的大雜燴。
+
+### 04. BDD Behavior-Driven Development（跨職能協作）
+- **解決的問題**：當測試案例同時承擔「規格溝通文件（Living Documentation）」角色時，純 Python 程式碼對 PM / BA / 領域專家不友善。
+- **優點**：以 `Given / When / Then` 描述系統行為，底層仍複用 POM 保持程式碼整潔，讓規格與自動化測試永遠同步。
+- **取捨**：額外多了一層 `.feature` 與 Step Definitions 的維護與膠水程式碼成本；若團隊內部沒有非技術人員閱讀 `.feature`，導入 BDD 反而會增加開發負擔。
+
+### 05. Enterprise Multi-Layer Platform（完整測試金字塔）
+- **解決的問題**：純 E2E UI 測試速度慢、易受後端不穩定或測試資料污染影響，且難以驗證邊界錯誤狀態（如 500 Internal Server Error、空狀態）與視覺跑版。
+- **優點**：
+  - **API 層（`APIRequestContext`）**：毫秒級驗證合約與後端狀態。
+  - **Mocked UI 層（`page.route()`）**：免依賴後端即可穩定測試錯誤處理與極端 UI 狀態。
+  - **E2E 層**：只保留核心關鍵路徑（Happy Path），兼顧信心與速度。
+  - **Visual 層**：捕捉 CSS 跑版與視覺回歸。
+  - **基礎設施**：導入 `pydantic-settings` 強型別環境組態與 `Faker` 動態資料工廠。
+- **取捨**：架構複雜度最高，適合中大型團隊與高頻部署的成熟產品。
+
+---
+
 ## Monorepo 目錄結構
 
 ```text
@@ -52,13 +107,22 @@ playwright-architecture-patterns/
 
 ---
 
-## 環境前置條件與執行方式
+## Monorepo CI/CD 策略
+
+本專案針對 5 個子專案規劃各自獨立的 GitHub Actions Workflow（`.github/workflows/01-*.yml` ~ `05-*.yml`），遵循以下原則：
+- **路徑過濾（`paths:` Filtering）**：僅當對應子專案目錄（或該 workflow 本身）發生變更時才觸發，避免修改 `01-feature-based` 卻重跑 `05-enterprise-multilayer`。
+- **獨立環境與快取**：每個 workflow 以 `working-directory` 進入各自子專案執行 `uv sync --frozen`，並針對各自的 `uv.lock` 快取套件。
+- **失敗診斷產物**：測試失敗時自動上傳 Playwright Trace / 截圖作為 Artifacts，方便事後透過 Trace Viewer 除錯。
+
+---
+
+## 環境前置條件與常用執行速查
 
 ### 前置需求
-- Python `>= 3.11`（建議使用 `3.12` 以獲得最佳套件相容性）
+- Python `>= 3.11`（建議透過 `.python-version` 使用 `3.12` 以獲得最佳套件相容性）
 - [uv](https://docs.astral.sh/uv/) 套件管理工具
 
-### 執行任一子專案
+### 基本執行流程
 請進入目標子專案目錄後，在該專案的獨立環境中同步相依套件、安裝瀏覽器並執行測試：
 
 ```bash
@@ -71,11 +135,25 @@ uv sync
 # 2. 安裝 Playwright Chromium 瀏覽器（首次執行或跨環境時需要）
 uv run playwright install chromium
 
-# 3. 執行測試
+# 3. 執行該子專案全部測試
 uv run pytest
+```
 
-# （選用）開啟有頭模式觀察執行過程
-uv run pytest --headed
+### 常用 `pytest-playwright` 除錯與篩選指令
+
+```bash
+# 開啟瀏覽器視窗並放慢操作（方便觀察流程）
+uv run pytest --headed --slowmo 300
+
+# 失敗時保留 Playwright Trace（事後可用 playwright show-trace 檢視）
+uv run pytest --tracing=retain-on-failure
+
+# 切換瀏覽器引擎（chromium / firefox / webkit）
+uv run pytest --browser firefox
+
+# 只執行特定測試檔案或關鍵字
+uv run pytest tests/test_smoke.py
+uv run pytest -k "login"
 ```
 
 > **關於 `05-enterprise-multilayer` 視覺回歸（Visual Regression）Baseline**：
@@ -109,79 +187,81 @@ add(.github/workflows) : add path-filtered CI workflow for 01-feature-based
 
 ## 分階段 Commit 開發計畫（Incremental Commit Roadmap）
 
-以下將整體建置拆分為 **28 筆原子 Commit（Phase 0 ~ Phase 6）**，確保每筆提交範圍聚焦、每個資料夾獨立追蹤，且每個子專案完成時皆通過本地測試驗證與 CI 設定。
+以下將整體建置拆分為 **29 筆原子 Commit（Phase 0 ~ Phase 6）**，確保每筆提交範圍聚焦、每個資料夾獨立追蹤，且每個子專案完成時皆通過本地測試驗證與 CI 設定。
 
 ### Phase 0: Monorepo Root & Skeleton
-- [ ] **#01** `docs(root) : initialize root README with architecture overview and commit roadmap`
+- [x] **#01** `docs(root) : initialize root README with architecture overview and commit roadmap`
   - 檔案：`README.md`
-- [ ] **#02** `add(root) : add root .gitignore for isolated python and playwright artifacts`
+- [x] **#02** `add(root) : add root .gitignore for isolated python and playwright artifacts`
   - 檔案：`.gitignore`
-- [ ] **#03** `add(01-feature-based) : initialize folder with placeholder README`
+- [x] **#03** `add(01-feature-based) : initialize folder with placeholder README`
   - 檔案：`01-feature-based/README.md`
-- [ ] **#04** `add(02-classic-pom) : initialize folder with placeholder README`
+- [x] **#04** `add(02-classic-pom) : initialize folder with placeholder README`
   - 檔案：`02-classic-pom/README.md`
-- [ ] **#05** `add(03-vertical-slice) : initialize folder with placeholder README`
+- [x] **#05** `add(03-vertical-slice) : initialize folder with placeholder README`
   - 檔案：`03-vertical-slice/README.md`
-- [ ] **#06** `add(04-bdd-pytest) : initialize folder with placeholder README`
+- [x] **#06** `add(04-bdd-pytest) : initialize folder with placeholder README`
   - 檔案：`04-bdd-pytest/README.md`
-- [ ] **#07** `add(05-enterprise-multilayer) : initialize folder with placeholder README`
+- [x] **#07** `add(05-enterprise-multilayer) : initialize folder with placeholder README`
   - 檔案：`05-enterprise-multilayer/README.md`
+- [x] **#08** `docs(root) : enrich root README with architecture decision guide and update Phase 0 status`
+  - 檔案：`README.md`
 
 ### Phase 1: `01-feature-based` — Playwright TodoMVC
-- [ ] **#08** `add(01-feature-based) : scaffold uv project config and TodoMVC test data`
+- [ ] **#09** `add(01-feature-based) : scaffold uv project config and TodoMVC test data`
   - 檔案：`pyproject.toml`, `uv.lock`, `.python-version`, `pytest.ini`, `test_data/todos.json`
-- [ ] **#09** `add(01-feature-based) : add smoke test and TodoMVC feature tests`
+- [ ] **#10** `add(01-feature-based) : add smoke test and TodoMVC feature tests`
   - 檔案：`tests/test_smoke.py`, `tests/todo/test_add_delete.py`, `tests/todo/test_filter_complete.py`
   - 驗證：`uv sync && uv run pytest` 全數通過
-- [ ] **#10** `add(.github/workflows) : add path-filtered CI workflow for 01-feature-based`
+- [ ] **#11** `add(.github/workflows) : add path-filtered CI workflow for 01-feature-based`
   - 檔案：`.github/workflows/01-feature-based.yml`
 
 ### Phase 2: `02-classic-pom` — SauceDemo
-- [ ] **#11** `add(02-classic-pom) : scaffold uv project with base page, navbar component, and helpers`
+- [ ] **#12** `add(02-classic-pom) : scaffold uv project with base page, navbar component, and helpers`
   - 檔案：`pyproject.toml`, `uv.lock`, `.python-version`, `test_data/accounts.json`, `src/pages/base_page.py`, `src/components/navbar.py`, `src/utils/helpers.py`
-- [ ] **#12** `add(02-classic-pom) : add SauceDemo page objects and storage_state auth fixtures`
+- [ ] **#13** `add(02-classic-pom) : add SauceDemo page objects and storage_state auth fixtures`
   - 檔案：`src/pages/login_page.py`, `src/pages/inventory_page.py`, `src/pages/cart_page.py`, `tests/conftest.py`
-- [ ] **#13** `add(02-classic-pom) : add parametrized login and checkout E2E tests`
+- [ ] **#14** `add(02-classic-pom) : add parametrized login and checkout E2E tests`
   - 檔案：`tests/test_login.py`, `tests/test_checkout.py`
   - 驗證：`uv sync && uv run pytest` 全數通過
-- [ ] **#14** `add(.github/workflows) : add path-filtered CI workflow for 02-classic-pom`
+- [ ] **#15** `add(.github/workflows) : add path-filtered CI workflow for 02-classic-pom`
   - 檔案：`.github/workflows/02-classic-pom.yml`
 
 ### Phase 3: `03-vertical-slice` — OrangeHRM Demo
-- [ ] **#15** `add(03-vertical-slice) : scaffold uv project with shared sidebar and auth fixtures`
+- [ ] **#16** `add(03-vertical-slice) : scaffold uv project with shared sidebar and auth fixtures`
   - 檔案：`pyproject.toml`, `uv.lock`, `.python-version`, `conftest.py`, `shared/components/sidebar.py`, `shared/fixtures/auth_fixtures.py`, `shared/utils/`
-- [ ] **#16** `add(03-vertical-slice) : add auth domain slice (page, data, tests)`
+- [ ] **#17** `add(03-vertical-slice) : add auth domain slice (page, data, tests)`
   - 檔案：`modules/auth/__init__.py`, `modules/auth/auth_page.py`, `modules/auth/auth_data.py`, `modules/auth/test_auth.py`
-- [ ] **#17** `add(03-vertical-slice) : add pim and leave domain slices`
+- [ ] **#18** `add(03-vertical-slice) : add pim and leave domain slices`
   - 檔案：`modules/pim/*`, `modules/leave/*`
   - 驗證：`uv sync && uv run pytest` 全數通過
-- [ ] **#18** `add(.github/workflows) : add path-filtered CI workflow for 03-vertical-slice`
+- [ ] **#19** `add(.github/workflows) : add path-filtered CI workflow for 03-vertical-slice`
   - 檔案：`.github/workflows/03-vertical-slice.yml`
 
 ### Phase 4: `04-bdd-pytest` — SauceDemo (pytest-bdd)
-- [ ] **#19** `add(04-bdd-pytest) : scaffold uv project with Gherkin feature files`
+- [ ] **#20** `add(04-bdd-pytest) : scaffold uv project with Gherkin feature files`
   - 檔案：`pyproject.toml`, `uv.lock`, `.python-version`, `features/login.feature`, `features/shopping_cart.feature`
-- [ ] **#20** `add(04-bdd-pytest) : add underlying POM pages and shared pytest-bdd hooks`
+- [ ] **#21** `add(04-bdd-pytest) : add underlying POM pages and shared pytest-bdd hooks`
   - 檔案：`pages/__init__.py`, `pages/login_page.py`, `pages/cart_page.py`, `conftest.py`
-- [ ] **#21** `add(04-bdd-pytest) : add login and shopping cart step definitions`
+- [ ] **#22** `add(04-bdd-pytest) : add login and shopping cart step definitions`
   - 檔案：`step_defs/test_login_steps.py`, `step_defs/test_cart_steps.py`
   - 驗證：`uv sync && uv run pytest` 全數通過
-- [ ] **#22** `add(.github/workflows) : add path-filtered CI workflow for 04-bdd-pytest`
+- [ ] **#23** `add(.github/workflows) : add path-filtered CI workflow for 04-bdd-pytest`
   - 檔案：`.github/workflows/04-bdd-pytest.yml`
 
 ### Phase 5: `05-enterprise-multilayer` — Practice Software Testing
-- [ ] **#23** `add(05-enterprise-multilayer) : scaffold uv project with pydantic-settings and Faker data factory`
+- [ ] **#24** `add(05-enterprise-multilayer) : scaffold uv project with pydantic-settings and Faker data factory`
   - 檔案：`pyproject.toml`, `uv.lock`, `.python-version`, `config/settings.py`, `config/.env.example`, `config/.env.dev`, `test_data/user_factory.py`
-- [ ] **#24** `add(05-enterprise-multilayer) : add core API clients, page objects, and layered fixtures`
+- [ ] **#25** `add(05-enterprise-multilayer) : add core API clients, page objects, and layered fixtures`
   - 檔案：`core/api_clients/*`, `core/pages/home_page.py`, `core/components/*`, `core/fixtures/*`, `tests/conftest.py`
-- [ ] **#25** `add(05-enterprise-multilayer) : add headless API tests and route-mocked UI tests`
+- [ ] **#26** `add(05-enterprise-multilayer) : add headless API tests and route-mocked UI tests`
   - 檔案：`tests/api/*`, `tests/ui/*`
-- [ ] **#26** `add(05-enterprise-multilayer) : add E2E happy path and visual regression tests`
+- [ ] **#27** `add(05-enterprise-multilayer) : add E2E happy path and visual regression tests`
   - 檔案：`tests/e2e/*`, `tests/visual/*`
   - 驗證：`uv sync && uv run pytest` 全數通過
-- [ ] **#27** `add(.github/workflows) : add path-filtered CI workflow for 05-enterprise-multilayer`
+- [ ] **#28** `add(.github/workflows) : add path-filtered CI workflow for 05-enterprise-multilayer`
   - 檔案：`.github/workflows/05-enterprise-multilayer.yml`
 
 ### Phase 6: Final Polish
-- [ ] **#28** `docs(root) : finalize README progress checklist and visual regression notes`
+- [ ] **#29** `docs(root) : finalize README progress checklist and visual regression notes`
   - 檔案：`README.md`
