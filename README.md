@@ -116,6 +116,28 @@ playwright-architecture-patterns/
 
 ---
 
+## Docker 容器化部署策略（Planned）
+
+為了讓 5 套測試架構在任何作業系統與 CI/CD 環境下都能擁有一致的執行結果，本專案規劃於完成各架構實作後（Phase 6）導入 Docker 容器化執行：
+
+- **核心價值**：
+  - **跨平台視覺回歸一致性**：統一在 Linux 容器內執行，消除 Windows / macOS / Linux 字體渲染與抗鋸齒差異，確保 `05-enterprise-multilayer` 的截圖比對（Visual Regression）在本機與 CI 100% 一致。
+  - **零系統依賴摩擦**：基於官方 `mcr.microsoft.com/playwright/python` Image，預載瀏覽器與 Linux 相依函式庫，並與各子專案 `uv.lock` 內的 Playwright 版本對齊。
+- **嚴格維持環境隔離**：
+  - **不將 01 ~ 05 套件混裝於單一虛擬環境**；改採獨立建置（或吃 `ARG PROJECT_DIR` 的參數化 `Dockerfile`）搭配 `uv sync --frozen`，並透過根目錄 `docker-compose.yml` 切分為 5 個獨立 service。
+- **容器執行最佳實踐**：
+  - 啟用 `ipc: host`（或 `shm_size: "2gb"`），避免 Chromium 因預設 64MB `/dev/shm` 空間不足而崩潰。
+  - 掛載各子專案的 `test-results/` Volume，確保容器內測試失敗產生的截圖與 Trace 檔案可直接於本機檢視。
+
+未來容器化完成後的預計執行方式：
+```bash
+# 獨立執行任一架構的容器化測試
+docker compose run --rm 01-feature-based
+docker compose run --rm 05-enterprise-multilayer
+```
+
+---
+
 ## 環境前置條件與常用執行速查
 
 ### 前置需求
@@ -187,7 +209,7 @@ add(.github/workflows) : add path-filtered CI workflow for 01-feature-based
 
 ## 分階段 Commit 開發計畫（Incremental Commit Roadmap）
 
-以下將整體建置拆分為 **29 筆原子 Commit（Phase 0 ~ Phase 6）**，確保每筆提交範圍聚焦、每個資料夾獨立追蹤，且每個子專案完成時皆通過本地測試驗證與 CI 設定。
+以下將整體建置拆分為 **34 筆原子 Commit（Phase 0 ~ Phase 7）**，確保每筆提交範圍聚焦、每個資料夾獨立追蹤，且每個子專案完成時皆通過本地測試驗證、CI 設定與最終 Docker 容器化整合。
 
 ### Phase 0: Monorepo Root & Skeleton
 - [x] **#01** `docs(root) : initialize root README with architecture overview and commit roadmap`
@@ -206,62 +228,75 @@ add(.github/workflows) : add path-filtered CI workflow for 01-feature-based
   - 檔案：`05-enterprise-multilayer/README.md`
 - [x] **#08** `docs(root) : enrich root README with architecture decision guide and update Phase 0 status`
   - 檔案：`README.md`
+- [x] **#09** `docs(root) : add Docker containerization strategy and roadmap checklist`
+  - 檔案：`README.md`
 
 ### Phase 1: `01-feature-based` — Playwright TodoMVC
-- [ ] **#09** `add(01-feature-based) : scaffold uv project config and TodoMVC test data`
+- [ ] **#10** `add(01-feature-based) : scaffold uv project config and TodoMVC test data`
   - 檔案：`pyproject.toml`, `uv.lock`, `.python-version`, `pytest.ini`, `test_data/todos.json`
-- [ ] **#10** `add(01-feature-based) : add smoke test and TodoMVC feature tests`
+- [ ] **#11** `add(01-feature-based) : add smoke test and TodoMVC feature tests`
   - 檔案：`tests/test_smoke.py`, `tests/todo/test_add_delete.py`, `tests/todo/test_filter_complete.py`
   - 驗證：`uv sync && uv run pytest` 全數通過
-- [ ] **#11** `add(.github/workflows) : add path-filtered CI workflow for 01-feature-based`
+- [ ] **#12** `add(.github/workflows) : add path-filtered CI workflow for 01-feature-based`
   - 檔案：`.github/workflows/01-feature-based.yml`
 
 ### Phase 2: `02-classic-pom` — SauceDemo
-- [ ] **#12** `add(02-classic-pom) : scaffold uv project with base page, navbar component, and helpers`
+- [ ] **#13** `add(02-classic-pom) : scaffold uv project with base page, navbar component, and helpers`
   - 檔案：`pyproject.toml`, `uv.lock`, `.python-version`, `test_data/accounts.json`, `src/pages/base_page.py`, `src/components/navbar.py`, `src/utils/helpers.py`
-- [ ] **#13** `add(02-classic-pom) : add SauceDemo page objects and storage_state auth fixtures`
+- [ ] **#14** `add(02-classic-pom) : add SauceDemo page objects and storage_state auth fixtures`
   - 檔案：`src/pages/login_page.py`, `src/pages/inventory_page.py`, `src/pages/cart_page.py`, `tests/conftest.py`
-- [ ] **#14** `add(02-classic-pom) : add parametrized login and checkout E2E tests`
+- [ ] **#15** `add(02-classic-pom) : add parametrized login and checkout E2E tests`
   - 檔案：`tests/test_login.py`, `tests/test_checkout.py`
   - 驗證：`uv sync && uv run pytest` 全數通過
-- [ ] **#15** `add(.github/workflows) : add path-filtered CI workflow for 02-classic-pom`
+- [ ] **#16** `add(.github/workflows) : add path-filtered CI workflow for 02-classic-pom`
   - 檔案：`.github/workflows/02-classic-pom.yml`
 
 ### Phase 3: `03-vertical-slice` — OrangeHRM Demo
-- [ ] **#16** `add(03-vertical-slice) : scaffold uv project with shared sidebar and auth fixtures`
+- [ ] **#17** `add(03-vertical-slice) : scaffold uv project with shared sidebar and auth fixtures`
   - 檔案：`pyproject.toml`, `uv.lock`, `.python-version`, `conftest.py`, `shared/components/sidebar.py`, `shared/fixtures/auth_fixtures.py`, `shared/utils/`
-- [ ] **#17** `add(03-vertical-slice) : add auth domain slice (page, data, tests)`
+- [ ] **#18** `add(03-vertical-slice) : add auth domain slice (page, data, tests)`
   - 檔案：`modules/auth/__init__.py`, `modules/auth/auth_page.py`, `modules/auth/auth_data.py`, `modules/auth/test_auth.py`
-- [ ] **#18** `add(03-vertical-slice) : add pim and leave domain slices`
+- [ ] **#19** `add(03-vertical-slice) : add pim and leave domain slices`
   - 檔案：`modules/pim/*`, `modules/leave/*`
   - 驗證：`uv sync && uv run pytest` 全數通過
-- [ ] **#19** `add(.github/workflows) : add path-filtered CI workflow for 03-vertical-slice`
+- [ ] **#20** `add(.github/workflows) : add path-filtered CI workflow for 03-vertical-slice`
   - 檔案：`.github/workflows/03-vertical-slice.yml`
 
 ### Phase 4: `04-bdd-pytest` — SauceDemo (pytest-bdd)
-- [ ] **#20** `add(04-bdd-pytest) : scaffold uv project with Gherkin feature files`
+- [ ] **#21** `add(04-bdd-pytest) : scaffold uv project with Gherkin feature files`
   - 檔案：`pyproject.toml`, `uv.lock`, `.python-version`, `features/login.feature`, `features/shopping_cart.feature`
-- [ ] **#21** `add(04-bdd-pytest) : add underlying POM pages and shared pytest-bdd hooks`
+- [ ] **#22** `add(04-bdd-pytest) : add underlying POM pages and shared pytest-bdd hooks`
   - 檔案：`pages/__init__.py`, `pages/login_page.py`, `pages/cart_page.py`, `conftest.py`
-- [ ] **#22** `add(04-bdd-pytest) : add login and shopping cart step definitions`
+- [ ] **#23** `add(04-bdd-pytest) : add login and shopping cart step definitions`
   - 檔案：`step_defs/test_login_steps.py`, `step_defs/test_cart_steps.py`
   - 驗證：`uv sync && uv run pytest` 全數通過
-- [ ] **#23** `add(.github/workflows) : add path-filtered CI workflow for 04-bdd-pytest`
+- [ ] **#24** `add(.github/workflows) : add path-filtered CI workflow for 04-bdd-pytest`
   - 檔案：`.github/workflows/04-bdd-pytest.yml`
 
 ### Phase 5: `05-enterprise-multilayer` — Practice Software Testing
-- [ ] **#24** `add(05-enterprise-multilayer) : scaffold uv project with pydantic-settings and Faker data factory`
+- [ ] **#25** `add(05-enterprise-multilayer) : scaffold uv project with pydantic-settings and Faker data factory`
   - 檔案：`pyproject.toml`, `uv.lock`, `.python-version`, `config/settings.py`, `config/.env.example`, `config/.env.dev`, `test_data/user_factory.py`
-- [ ] **#25** `add(05-enterprise-multilayer) : add core API clients, page objects, and layered fixtures`
+- [ ] **#26** `add(05-enterprise-multilayer) : add core API clients, page objects, and layered fixtures`
   - 檔案：`core/api_clients/*`, `core/pages/home_page.py`, `core/components/*`, `core/fixtures/*`, `tests/conftest.py`
-- [ ] **#26** `add(05-enterprise-multilayer) : add headless API tests and route-mocked UI tests`
+- [ ] **#27** `add(05-enterprise-multilayer) : add headless API tests and route-mocked UI tests`
   - 檔案：`tests/api/*`, `tests/ui/*`
-- [ ] **#27** `add(05-enterprise-multilayer) : add E2E happy path and visual regression tests`
+- [ ] **#28** `add(05-enterprise-multilayer) : add E2E happy path and visual regression tests`
   - 檔案：`tests/e2e/*`, `tests/visual/*`
   - 驗證：`uv sync && uv run pytest` 全數通過
-- [ ] **#28** `add(.github/workflows) : add path-filtered CI workflow for 05-enterprise-multilayer`
+- [ ] **#29** `add(.github/workflows) : add path-filtered CI workflow for 05-enterprise-multilayer`
   - 檔案：`.github/workflows/05-enterprise-multilayer.yml`
 
-### Phase 6: Final Polish
-- [ ] **#29** `docs(root) : finalize README progress checklist and visual regression notes`
+### Phase 6: Docker Containerization（容器化部署與跨平台一致性）
+- [ ] **#30** `add(root) : add .dockerignore and parameterized Playwright + uv Dockerfile`
+  - 檔案：`.dockerignore`, `Dockerfile`（基於 `mcr.microsoft.com/playwright/python` + `uv sync --frozen`，依 `ARG PROJECT_DIR` 獨立建置）
+- [ ] **#31** `add(root) : add docker-compose.yml with isolated services for 01 to 05`
+  - 檔案：`docker-compose.yml`（含 `ipc: host` / `shm_size` 與 `test-results/` Volume 掛載）
+  - 驗證：`docker compose run --rm <service>` 各子專案皆可獨立執行通過
+- [ ] **#32** `add(05-enterprise-multilayer) : verify Linux Docker visual regression baselines`
+  - 檔案：`05-enterprise-multilayer/tests/visual/*`（於 Linux 容器內產生並驗證基準圖一致性）
+- [ ] **#33** `add(.github/workflows) : add Dockerized Playwright execution CI check`
+  - 檔案：`.github/workflows/docker-verify.yml`（驗證 Docker Image 建置與容器內測試）
+
+### Phase 7: Final Polish
+- [ ] **#34** `docs(root) : finalize README progress checklist, Docker usage, and visual regression notes`
   - 檔案：`README.md`
