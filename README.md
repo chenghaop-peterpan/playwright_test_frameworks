@@ -79,6 +79,7 @@ flowchart TD
 playwright-architecture-patterns/
 ├── .github/
 │   └── workflows/               # 每個子專案獨立 CI workflow（使用 paths: 過濾觸發）
+├── docs/                        # 跨專案工程最佳實踐文件（如 Logging & Observability 指南）
 ├── 01-feature-based/            # 極簡功能導向結構 (TodoMVC)
 ├── 02-classic-pom/              # 經典 POM + Fixtures + storage_state (SauceDemo)
 ├── 03-vertical-slice/           # 領域驅動垂直切片結構 (OrangeHRM)
@@ -224,6 +225,21 @@ uv run pytest -k "login"
 
 > **關於 `05-enterprise-multilayer` 視覺回歸（Visual Regression）Baseline**：
 > 首次於本機或新作業系統環境執行 `tests/visual/` 時，需先產生截圖基準（Baseline），後續比對才會以該基準圖驗證（實際參數與指令將於 Phase 5 實作完成後補充於此與子專案 README）。
+
+---
+
+## 日誌與可觀測性設計策略（Logging & Observability）
+
+Playwright 本身已透過 Trace、截圖與錄影自動記錄 UI 操作細節，因此本專案遵循**「四層可觀測性分工」**——不為單一 `click()` 手寫 `print()`，而是依架構階段漸進導入高價值日誌：
+
+| 層級 | 機制 | 記錄內容 | 導入階段 |
+| :-: | :--- | :--- | :-: |
+| **1** | Playwright Trace / 截圖 / 錄影 | 所有 UI 動作時間軸、DOM 快照、Network、Console | `01` ~ `05` |
+| **2** | 引擎除錯環境變數（`DEBUG=pw:api`、`PWDEBUG=1`） | Playwright 底層 API 呼叫與視覺化逐步除錯 | 本機排查用 |
+| **3** | 瀏覽器事件監聽（`pageerror`、`console`、`requestfailed`、`5xx`） | 前端隱藏 JS 例外與後端錯誤（自動清洗 URL Query 避免漏 Token） | `02` ~ `05` |
+| **4** | Python 標準 `logging` + Pytest 擷取 | 環境資訊、Faker 動態資料 ID、無頭 API 請求/狀態碼/耗時 | `02` ~ `05` |
+
+👉 完整設定範本（`pyproject.toml` / `pytest.ini`、`conftest.py` 瀏覽器監聽、資安機密紅線、`pytest-xdist` 平行執行避坑與 Do's & Don'ts），請見專章文件：[**docs/logging-best-practices.md**](./docs/logging-best-practices.md)。
 
 ---
 
