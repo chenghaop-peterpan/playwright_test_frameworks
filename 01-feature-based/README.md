@@ -105,19 +105,73 @@ uv sync
 # 2. 安裝 Chromium 瀏覽器（首次執行需要）
 uv run playwright install chromium
 
-# 3. 執行全部測試案例
-uv run pytest -v
+# 3. 執行全部測試案例（pytest.ini 已預設帶入 -v、--tb=short、--durations=5 與失敗產物留存）
+uv run pytest
 
 # 僅執行 smoke 標記測試（快速檢查網站是否存活）
-uv run pytest -m smoke -v
+uv run pytest -m smoke
 
 # 僅執行 todo 功能測試（開啟瀏覽器視窗並放慢動作方便學習觀察）
 uv run pytest -m todo --headed --slowmo 300
 
 # 只跑單一新寫的測試函式（除錯最快）
-uv run pytest -k "test_blank_todo_is_ignored" --headed
+uv run pytest -k "test_blank_todo_is_ignored" --headed --slowmo 500
+```
 
-# 若測試失敗，可用 Playwright Trace Viewer 檢視自動留存的 trace.zip
+---
+
+## 除錯配置與常用指令速查
+
+### 1. `pytest.ini` 內建除錯 `addopts`（CI-Safe 預設值）
+
+以下參數已直接寫進 [pytest.ini](pytest.ini)，每次執行 `uv run pytest` 自動生效，同時保持無頭執行（Headless）以確保 CI 環境穩定：
+
+| 參數 | 分類 | 除錯效益 |
+| :--- | :-: | :--- |
+| `--screenshot=only-on-failure` | Playwright | 測試失敗時自動擷取畫面，成功不產生檔案 |
+| `--full-page-screenshot` | Playwright | 失敗截圖改截**整頁**（包含捲動區），避免關鍵資訊被截斷 |
+| `--tracing=retain-on-failure` | Playwright | 失敗時保留完整操作軌跡 `trace.zip`（含 DOM 快照、網路與主控台記錄） |
+| `--video=retain-on-failure` | Playwright | 失敗時保留 `.webm` 操作錄影，成功時自動刪除不佔空間 |
+| `--output=test-results` | Playwright | 統一將截圖、Trace 與錄影輸出至 `test-results/`（已被 `.gitignore` 忽略） |
+| `-v` | Pytest | 預設逐行顯示每個測試名稱與執行結果 |
+| `--tb=short` | Pytest | 精簡錯誤堆疊，過濾掉 Playwright 冗長內部呼叫鏈，直指測試失敗行 |
+| `-ra` | Pytest | 結尾彙整所有非通過狀態（failed / error / skipped / xfailed） |
+| `--durations=5` | Pytest | 列出耗時最慢的前 5 個測試，及早發現效能瓶頸 |
+| `--strict-markers` / `--strict-config` | Pytest | 標記名稱或 `pytest.ini` 設定拼錯字時立刻報錯，避免靜默失效 |
+
+> [!WARNING]
+> **以下參數雖然語法上都能寫進 `pytest.ini` 的 `addopts`，但 Note：不建議寫死於 `pytest.ini`（建議改在命令列臨時使用）**
+> - `--headed`：**不建議寫死**——`pytest-playwright` 沒有 `--headless` 反開關可覆蓋，推上 Linux CI（GitHub Actions）或 Docker 無桌面環境時可能會直接因 `Missing X server or $DISPLAY` 報錯失敗。
+> - `--slowmo=500`：**不建議寫死**——會強制拖慢所有測試的每個動作，導致回歸測試與 CI 執行時間暴增。
+> - `--pdb` / `--playwright-debug=cli`：**不建議寫死**——失敗時會暫停並等待終端機人工輸入，在 CI 環境下可能會直接卡死直到 Job Timeout。
+> - `-x`（`--exitfirst`）：**不建議寫死**——遇到第 1 個失敗就立刻中斷，會導致 CI 報告一次只能看到 1 個錯誤，掩蓋其他同時壞掉的功能。
+>
+> **Tip**：若本機開發真的不想每次重打 `--headed --slowmo 500`，可額外維護一份獨立設定檔（如 `pytest.debug.ini`），並透過 `uv run pytest -c pytest.debug.ini` 切換，不影響預設給 CI 用的 `pytest.ini`。
+
+### 2. 本機互動式除錯指令（不寫死於 `pytest.ini`）
+
+以下參數僅適合在本機開發時臨時加上（不寫死在 `pytest.ini`，避免 Linux CI 無畫面環境失敗或拖慢執行）：
+
+```bash
+# 開啟瀏覽器視窗並放慢每個操作 500ms（肉眼觀察流程）
+uv run pytest --headed --slowmo 500
+
+# 只跑單一指定測試（搭配有頭慢動作除錯最快）
+uv run pytest -k "test_blank_todo_is_ignored" --headed --slowmo 500
+
+# Fail Fast：遇到第一個失敗立刻停止，不用等整組跑完
+uv run pytest -x
+
+# Last Failed：只重跑上一次失敗的測試案例
+uv run pytest --lf
+
+# 失敗時自動中斷並進入 Python 互動除錯器（pdb）
+uv run pytest --pdb
+
+# 啟動 Playwright CLI 逐步除錯（需搭配 -s 關閉輸出擷取）
+uv run pytest --playwright-debug=cli -s
+
+# 開啟 Playwright Trace Viewer 逐格重播失敗測試（含網路、DOM、截圖）
 uv run playwright show-trace test-results/<failed-test-folder>/trace.zip
 ```
 
