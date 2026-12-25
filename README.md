@@ -178,6 +178,50 @@ uv run pytest tests/test_smoke.py
 uv run pytest -k "login"
 ```
 
+### Pytest Marker 標籤管理與測試篩選（`01` ~ `05` 通用）
+
+所有子專案皆透過 Pytest Marker 進行跨資料夾的測試分組，完整運作靠 **3 步驟串連**：
+
+1. **註冊標籤名稱**（搭配 `--strict-markers` 防止拼字錯誤）：
+   - `01-feature-based` 使用 `pytest.ini`：
+     ```ini
+     [pytest]
+     markers =
+         smoke: Quick sanity checks verifying application availability
+         todo: Core TodoMVC functional feature tests
+     ```
+   - `02-classic-pom` ~ `05-enterprise-multilayer` 使用 `pyproject.toml`：
+     ```toml
+     [tool.pytest.ini_options]
+     markers = [
+         "smoke: Quick sanity checks verifying application availability",
+         "regression: Full regression test suite",
+     ]
+     ```
+2. **在測試函式上方貼標籤**（可同時貼多個標籤）：
+   ```python
+   @pytest.mark.smoke
+   @pytest.mark.todo
+   def test_example(page: Page) -> None:
+       ...
+   ```
+3. **執行時使用 `-m` 觸發（支援 `and` / `or` / `not` 布林邏輯）**：
+   ```bash
+   uv run pytest -m smoke               # 只跑 smoke 標籤測試
+   uv run pytest -m todo                # 只跑 todo 標籤測試
+   uv run pytest -m "smoke or todo"     # 符合任一標籤即執行
+   uv run pytest -m "not smoke"         # 排除 smoke，執行其餘全部
+   uv run pytest --markers              # 查詢目前專案已註冊的所有標籤
+   ```
+
+#### 3 種常見測試觸發方式對照
+
+| 觸發方式 | 指令範例 | 比對依據 |
+| :--- | :--- | :--- |
+| **`-m`（標籤）** | `uv run pytest -m todo` | 精準比對 `@pytest.mark.todo`（**可跨資料夾分組**） |
+| **`-k`（關鍵字）** | `uv run pytest -k "delete"` | 模糊比對檔名、資料夾名或函式名稱包含該字串 |
+| **路徑** | `uv run pytest tests/todo/` | 單純執行指定資料夾或檔案內的全部測試 |
+
 > **關於 `05-enterprise-multilayer` 視覺回歸（Visual Regression）Baseline**：
 > 首次於本機或新作業系統環境執行 `tests/visual/` 時，需先產生截圖基準（Baseline），後續比對才會以該基準圖驗證（實際參數與指令將於 Phase 5 實作完成後補充於此與子專案 README）。
 
