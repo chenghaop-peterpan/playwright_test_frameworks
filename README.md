@@ -1,8 +1,36 @@
 # Playwright Architecture Patterns (Python)
 
-本專案是一個展示 **Playwright (Python) 自動化測試架構演進** 的 Monorepo，完整示範 5 種業界常見的測試框架設計模式——從極簡的 Feature-Based 測試腳本，一路演進至具備測試金字塔與多環境設定的企業級多層測試平台。
+本專案同時承載兩大核心定位：
+1. **Playwright (Python) 自動化測試架構演進參考**：完整示範 5 種業界常見的測試框架設計模式——從極簡的 Feature-Based 測試腳本，一路演進至具備測試金字塔與多環境設定的企業級多層測試平台。
+2. **AI QA 0 → 1 快速部署引擎的「架構模板庫與實戰考場」**：為「小團隊 + AI Agent 員工」提供統一的測試策略、執行護欄與可選架構模板（`01` ~ `05`），目標是在面對任意未知待測系統（SUT）時，能於**數小時內完成從 0 → 1 的自動化測試系統建置與部署**。
 
 每個子專案皆採用 **Strategy A（依架構複雜度匹配對應的示範網站）**，並嚴格落實 **環境隔離**：各子專案擁有獨立的 `pyproject.toml` 與 `uv.lock`，彼此不共用虛擬環境與相依套件。
+
+---
+
+## AI QA 0 → 1 快速部署引擎總覽
+
+針對未知 SUT 的快速測試導入，本專案將「**探勘（怎麼摸清系統）**」與「**測試策略（怎麼設計長期防線）**」解耦，並以本 Monorepo 的 `01` ~ `05` 作為可選架構模板庫：
+
+```mermaid
+flowchart LR
+    PA["Phase A：快速偵察 (15m)<br/>識別 SUT 類型<br/>挑選探勘劇本"] --> PB["Phase B：安全走迷宮 (30~60m)<br/>Read-Only 優先、有界探索<br/>產出標準 sut-map.md"]
+    PB --> PC["Phase C：策略選型＋Human Gate (15m)<br/>選模板 (01/02/03/05)＋拍板 Test Matrix"]
+    PC --> PD["Phase D：一鍵佈署＋批次產測 (1~2h)<br/>依 AGENTS.md 寫碼＋自跑 pytest 至全綠"]
+```
+
+### 規劃中的 3 顆可組裝 Agent Skills（Phase 8 Blueprint）
+
+| Skill 名稱 | 定位 | 標準輸入 | 標準產出 |
+| :--- | :--- | :--- | :--- |
+| **`sut-explorer`** | 安全走迷宮探勘器 | SUT URL（＋選填帳號／Repo 路徑） | `sut-map.md`（頁面路由、已驗證 Locator、API 與風險點） |
+| **`test-strategy-planner`** | 策略與架構決策器 | `sut-map.md`＋團隊規模（Solo / 小團隊+Agent） | 推薦架構模板（`01`/`02`/`03`/`05`）與待審 `test-matrix` |
+| **`playwright-bootstrapper`** | 0 → 1 佈署與批次產測器 | 核准後的 `test-matrix`＋選定架構模板 | 獨立 `uv` 專案骨架、CI Workflow 與全綠 `pytest` 測試套件 |
+
+> 👉 完整測試策略、三層執行閘門、小團隊＋Agent 分權治理與走迷宮安全護欄，請參閱：
+> - [**docs/test-strategy-and-ai-workflow.md**](./docs/test-strategy-and-ai-workflow.md)（測試策略與 0 → 1 工作流標準）
+> - [**AGENTS.md**](./AGENTS.md)（給 AI Agent 員工的硬性執行護欄）
+> - [**docs/plan/2027-01-01-ai-qa-0-to-1-bootstrap-plan.md**](./docs/plan/2027-01-01-ai-qa-0-to-1-bootstrap-plan.md)（架構規劃會議決策紀錄）
 
 ---
 
@@ -10,7 +38,7 @@
 
 | 編號 | 架構模式 | 目標示範網站 | 核心設計重點 | 主要套件 | 適用場景 (When to Use) | 狀態 |
 | :-: | :--- | :--- | :--- | :--- | :--- | :-: |
-| `01` | **Feature-Based**<br/>([01-feature-based](./01-feature-based/)) | [Playwright TodoMVC](https://demo.playwright.dev/todomvc) | 依功能分類測試、外部 JSON 測試資料、零過度設計 | `pytest`, `pytest-playwright` | 小型專案、POC 驗證、快速 Smoke Test、單人維護 | 🚧 Planned |
+| `01` | **Feature-Based**<br/>([01-feature-based](./01-feature-based/)) | [Playwright TodoMVC](https://demo.playwright.dev/todomvc) | 依功能分類測試、外部 JSON 測試資料、`sut-map.md` 探勘範本、零過度設計 | `pytest`, `pytest-playwright` | 小型專案、POC 驗證、快速 Smoke Test、單人維護 | ✅ Completed |
 | `02` | **Classic POM + Fixtures**<br/>([02-classic-pom](./02-classic-pom/)) | [SauceDemo](https://www.saucedemo.com) | 標準 Page Object Model、可重用 UI Component、`conftest.py` 注入、`storage_state` 登入態復用 | `pytest`, `pytest-playwright` | 中型電商/SaaS 專案、多頁面共用元件、需加速登入流程 | 🚧 Planned |
 | `03` | **Vertical Slice / DDD**<br/>([03-vertical-slice](./03-vertical-slice/)) | [OrangeHRM Demo](https://opensource-demo.orangehrmlive.com) | 依業務領域（Auth / PIM / Leave）高內聚封裝 Page、Test 與 Data，透過 `pytest_plugins` 載入共用 Fixture | `pytest`, `pytest-playwright` | 多團隊協作、大型模組化後台系統（ERP / HRM / CRM） | 🚧 Planned |
 | `04` | **BDD (pytest-bdd)**<br/>([04-bdd-pytest](./04-bdd-pytest/)) | [SauceDemo](https://www.saucedemo.com) | Gherkin `.feature` 活文件（Living Documentation）、Step Definitions 與底層 POM 分離 | `pytest`, `pytest-playwright`, `pytest-bdd` | 需與 PM / QA / 非技術利害關係人對齊驗收標準（ATDD / BDD） | 🚧 Planned |
@@ -79,12 +107,16 @@ flowchart TD
 playwright-architecture-patterns/
 ├── .github/
 │   └── workflows/               # 每個子專案獨立 CI workflow（使用 paths: 過濾觸發）
-├── docs/                        # 跨專案工程最佳實踐文件（如 Logging & Observability 指南）
-├── 01-feature-based/            # 極簡功能導向結構 (TodoMVC)
+├── docs/
+│   ├── plan/                    # 架構演進與系統規劃會議決策紀錄
+│   ├── logging-best-practices.md        # 跨專案日誌與可觀測性指南
+│   └── test-strategy-and-ai-workflow.md # 測試策略與 AI QA 0 → 1 快速部署工作流
+├── 01-feature-based/            # 極簡功能導向結構 + sut-map.md 範本 (TodoMVC)
 ├── 02-classic-pom/              # 經典 POM + Fixtures + storage_state (SauceDemo)
-├── 03-vertical-slice/           # 領域驅動垂直切片結構 (OrangeHRM)
+├── 03-vertical-slice/           # 領域驅動垂直切片結構，小團隊 + Agent 並行王牌 (OrangeHRM)
 ├── 04-bdd-pytest/               # Gherkin BDD + POM (SauceDemo)
 ├── 05-enterprise-multilayer/    # 企業級多層測試平台 (Practice Software Testing)
+├── AGENTS.md                    # 給 AI Agent 員工的硬性執行護欄
 ├── .gitignore
 └── README.md
 ```
@@ -291,13 +323,13 @@ add(.github/workflows) : add path-filtered CI workflow for 01-feature-based
 - [x] **#09** `docs(root) : add Docker containerization strategy and roadmap checklist`
   - 檔案：`README.md`
 
-### Phase 1: `01-feature-based` — Playwright TodoMVC
-- [ ] **#10** `add(01-feature-based) : scaffold uv project config and TodoMVC test data`
+### Phase 1: `01-feature-based` — Playwright TodoMVC（含 0 → 1 最小閉環驗證）
+- [x] **#10** `add(01-feature-based) : scaffold uv project config and TodoMVC test data`
   - 檔案：`pyproject.toml`, `uv.lock`, `.python-version`, `pytest.ini`, `test_data/todos.json`
-- [ ] **#11** `add(01-feature-based) : add smoke test and TodoMVC feature tests`
-  - 檔案：`tests/test_smoke.py`, `tests/todo/test_add_delete.py`, `tests/todo/test_filter_complete.py`
-  - 驗證：`uv sync && uv run pytest` 全數通過
-- [ ] **#12** `add(.github/workflows) : add path-filtered CI workflow for 01-feature-based`
+- [x] **#11** `add(01-feature-based) : add smoke test and TodoMVC feature tests`
+  - 檔案：`tests/test_smoke.py`, `tests/test_open_todomvc.py`, `tests/todo/test_add_delete.py`, `tests/todo/test_filter_complete.py`, `sut-map.md`
+  - 驗證：`uv sync && uv run pytest` 全數通過（含 `smoke/p0`、`p1`、`p2`、`regression` 三層閘門驗證）
+- [x] **#12** `add(.github/workflows) : add path-filtered CI workflow for 01-feature-based`
   - 檔案：`.github/workflows/01-feature-based.yml`
 
 ### Phase 2: `02-classic-pom` — SauceDemo
@@ -360,3 +392,9 @@ add(.github/workflows) : add path-filtered CI workflow for 01-feature-based
 ### Phase 7: Final Polish
 - [ ] **#34** `docs(root) : finalize README progress checklist, Docker usage, and visual regression notes`
   - 檔案：`README.md`
+
+### Phase 8: AI QA 0 → 1 Skills Packaging（Planned — 快速部署引擎產品化）
+- [ ] **#35** `add(skills) : build sut-explorer skill for bounded Playwright SUT discovery and sut-map.md generation`
+- [ ] **#36** `add(skills) : build test-strategy-planner skill for template selection and Human-Gate test matrix generation`
+- [ ] **#37** `add(skills) : build playwright-bootstrapper skill to scaffold from 01-05 blueprints and run self-verify loop`
+- [ ] **#38** `docs(root) : benchmark 0-to-1 deployment pipeline across TodoMVC, SauceDemo, OrangeHRM, and Practice Software Testing`
