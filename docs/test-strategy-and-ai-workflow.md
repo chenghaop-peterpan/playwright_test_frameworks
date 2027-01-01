@@ -2,7 +2,9 @@
 
 本文件定義本 Monorepo（`01` ~ `05`）跨子專案通用的**測試策略標準**、**「小團隊 + AI Agent 員工」分權協作模型**，以及面對未知待測系統（SUT）時，如何在數小時內完成 **0 → 1 自動化測試系統部署**的標準作業管線。
 
-> 本指南為概念與設計標準；給 AI Agent 直接遵循的精簡硬性護欄，請同步搭配根目錄 [`AGENTS.md`](../AGENTS.md) 使用。
+> **文件分工（SSOT）**：
+> - 正式測試策略規格（測試範圍契約、測試類型矩陣、Entry/Exit Criteria、資料隔離策略與 Flaky SLA）請以 [**`docs/specs/test-strategy-spec.md`**](./specs/test-strategy-spec.md) 為唯一真理來源。
+> - 本文件專注於 **0 → 1 工作流與人機協作流程（How）**；給 AI Agent 的精簡硬性執行護欄請搭配根目錄 [`AGENTS.md`](../AGENTS.md) 使用。
 
 ---
 
@@ -117,9 +119,12 @@ Agent 讀取 `sut-map.md` 後，輸出「**架構選型建議**」與「**待審
 
 ---
 
-## 4. 未來 3 顆可組裝 Agent Skills 設計規格（Phase 8 Blueprint）
+## 4. 漸進式演進節奏與 Phase 8 完整 CUJ（Start → End）藍圖
 
-本指南的 0 → 1 管線未來將封裝為 3 顆獨立 Skill，並以本 Monorepo 的 4 個示範網站（TodoMVC、SauceDemo、OrangeHRM、Practice Software Testing）作為跨站驗證考場：
+本測試策略文件採取**「實戰驅動、逐階補齊」**的演進方式：
+1. **先完善 `01`～`05` 測試框架（Phase 1～5）**：每完成一個子專案框架，就將該階段驗證過的實戰策略（例如 `02` 的 `storage_state`、`03` 的多 Agent 分權、`04` 的 BDD 取捨、`05` 的 API／Mock／Visual 金字塔）同步回饋補齊至本文件與 `AGENTS.md`。
+2. **完成容器化驗證（Phase 6～7）**：確保跨平台與 CI 執行一致。
+3. **最後串接完整 CUJ：`Start → End`（Phase 8，`qa-onboarding-agent/`）**：待 5 套黃金範本與策略全數定稿後，一次打通從 **Start（輸入 Target URL）→ Stage 0–1 探勘 → Stage 2 策略選型＋HITL → Stage 3 範本生成 → Stage 4 自癒驗證 → End（交付 CI-Ready 套件）** 的端對端流程，並以本 Monorepo 的 4 個示範網站（TodoMVC、SauceDemo、OrangeHRM、Practice Software Testing）作為跨站驗證考場：
 
 | Skill | 職責 | 輸入契約 | 輸出契約 |
 | :--- | :--- | :--- | :--- |

@@ -27,9 +27,12 @@ flowchart LR
 | **`test-strategy-planner`** | 策略與架構決策器 | `sut-map.md`＋團隊規模（Solo / 小團隊+Agent） | 推薦架構模板（`01`/`02`/`03`/`05`）與待審 `test-matrix` |
 | **`playwright-bootstrapper`** | 0 → 1 佈署與批次產測器 | 核准後的 `test-matrix`＋選定架構模板 | 獨立 `uv` 專案骨架、CI Workflow 與全綠 `pytest` 測試套件 |
 
-> 👉 完整測試策略、三層執行閘門、小團隊＋Agent 分權治理與走迷宮安全護欄，請參閱：
-> - [**docs/test-strategy-and-ai-workflow.md**](./docs/test-strategy-and-ai-workflow.md)（測試策略與 0 → 1 工作流標準）
+> 👉 完整測試策略規格、工作流、AI 護欄與規劃紀錄，請參閱（採單一真理來源 SSOT 分工）：
+> - [**docs/specs/test-strategy-spec.md**](./docs/specs/test-strategy-spec.md)（**SSOT 正式測試策略規格書**：測試範圍契約、測試類型矩陣、Entry/Exit Criteria、資料策略與 Flaky SLA）
+> - [**docs/test-strategy-and-ai-workflow.md**](./docs/test-strategy-and-ai-workflow.md)（0 → 1 工作流標準與小團隊＋Agent 協作治理）
 > - [**AGENTS.md**](./AGENTS.md)（給 AI Agent 員工的硬性執行護欄）
+> - [**qa-onboarding-agent/**](./qa-onboarding-agent/)（Autonomous QA Onboarding Agent 規格與雙模式 YAML 路由骨架）
+> - [**docs/plan/2027-01-01-autonomous-qa-onboarding-agent-spec.md**](./docs/plan/2027-01-01-autonomous-qa-onboarding-agent-spec.md)（Autonomous QA Onboarding Agent 規格書與開源生態差異化定位）
 > - [**docs/plan/2027-01-01-ai-qa-0-to-1-bootstrap-plan.md**](./docs/plan/2027-01-01-ai-qa-0-to-1-bootstrap-plan.md)（架構規劃會議決策紀錄）
 
 ---
@@ -46,21 +49,25 @@ flowchart LR
 
 ---
 
-## 架構選型決策圖
+## 測試策略與架構選型決策圖（Strategy-First Decision Tree）
 
-當團隊準備啟動 Playwright 自動化測試時，可透過以下決策流程快速評估最合適的起點（避免過早過度設計，也避免規模擴大後才被迫重寫）：
+遵循「**測試策略 ＞ 框架架構 ＞ 工具語法**」原則：團隊準備啟動 Playwright 自動化測試時，應先依 SUT 探勘訊號決定 **Test Strategy Profile**，再對應選出最合適的架構模板，最後統一套用三層執行閘門（避免過早過度設計，也避免規則與實作脫鉤）：
 
 ```mermaid
 flowchart TD
-    Start["開始選型：評估測試專案規模與團隊需求"] --> Q1{"是否僅為小型專案、POC 或快速 Smoke Test？"}
-    Q1 -- "是" --> A1["01-feature-based (極簡功能導向)"]
-    Q1 -- "否" --> Q2{"是否需要讓 PM / 非技術人員直接閱讀或共同撰寫驗收規格？"}
-    Q2 -- "是" --> A4["04-bdd-pytest (Gherkin BDD + POM)"]
-    Q2 -- "否" --> Q3{"是否需要測試金字塔分層 (API / Mocked UI / E2E / Visual) 與多環境切換？"}
-    Q3 -- "是" --> A5["05-enterprise-multilayer (企業級多層平台)"]
-    Q3 -- "否" --> Q4{"是否為多團隊維護的大型模組化系統 (ERP / HRM / CRM)？"}
-    Q4 -- "是" --> A3["03-vertical-slice (領域驅動垂直切片)"]
-    Q4 -- "否" --> A2["02-classic-pom (經典 POM + Fixtures)"]
+    Start["開始：完成 SUT 快速探勘（sut-map.md / discovery_signals.json）"] --> Q0{"是否遇到 CAPTCHA / 反爬牆，或無登入態之 Auth Wall？"}
+    Q0 -- "是（80/20 防呆降級）" --> S0["策略：public-smoke-only（或主動暫停回報）<br/>架構：01-feature-based｜僅測公開頁 Smoke"]
+    Q0 -- "否" --> Q1{"是否僅為小型專案、免登入 SPA 或快速 POC（頁面 ≤ 3）？"}
+    Q1 -- "是" --> A1["策略：poc-light（Smoke + 1~2 條 Essential）<br/>架構：01-feature-based（極簡功能導向）"]
+    Q1 -- "否" --> Q2{"是否需要讓 PM / 非技術人員直接閱讀或簽核驗收規格？"}
+    Q2 -- "是" --> A4["策略：bdd-living-spec（Gherkin 活文件 + POM）<br/>架構：04-bdd-pytest（Gherkin BDD + POM）"]
+    Q2 -- "否" --> Q3{"是否為 API 密集（≥ 5 端點）或需測試金字塔（API / Mock / E2E / Visual）？"}
+    Q3 -- "是" --> A5["策略：api-plus-e2e（邏輯下沉 API / Mock，E2E 只保主線）<br/>架構：05-enterprise-multilayer（企業級多層平台）"]
+    Q3 -- "否" --> Q4{"是否為多團隊／小團隊＋多 Agent 並行之多模組後台（模組 ≥ 4）？"}
+    Q4 -- "是" --> A3["策略：modular-vertical-slice（人管 shared/、Agent 管 Slice）<br/>架構：03-vertical-slice（領域驅動垂直切片）"]
+    Q4 -- "否" --> A2["策略：saas-core-e2e（POM + storage_state + 2~3 Essential）<br/>架構：02-classic-pom（經典 POM + Fixtures）"]
+
+    S0 & A1 & A2 & A3 & A4 & A5 --> Gate["統一套用三層執行閘門與護欄（AGENTS.md）<br/>Gate 1: smoke/p0 (PR) ｜ Gate 2: p1 (main) ｜ Gate 3: p2/regression (排程)"]
 ```
 
 ---
@@ -109,6 +116,8 @@ playwright-architecture-patterns/
 │   └── workflows/               # 每個子專案獨立 CI workflow（使用 paths: 過濾觸發）
 ├── docs/
 │   ├── plan/                    # 架構演進與系統規劃會議決策紀錄
+│   ├── specs/
+│   │   └── test-strategy-spec.md        # SSOT 正式測試策略規格書（範圍、矩陣、Entry/Exit、Flaky SLA）
 │   ├── logging-best-practices.md        # 跨專案日誌與可觀測性指南
 │   └── test-strategy-and-ai-workflow.md # 測試策略與 AI QA 0 → 1 快速部署工作流
 ├── 01-feature-based/            # 極簡功能導向結構 + sut-map.md 範本 (TodoMVC)
@@ -116,6 +125,7 @@ playwright-architecture-patterns/
 ├── 03-vertical-slice/           # 領域驅動垂直切片結構，小團隊 + Agent 並行王牌 (OrangeHRM)
 ├── 04-bdd-pytest/               # Gherkin BDD + POM (SauceDemo)
 ├── 05-enterprise-multilayer/    # 企業級多層測試平台 (Practice Software Testing)
+├── qa-onboarding-agent/         # Autonomous QA Onboarding Agent POC（0→1 探勘、路由、黃金範本與 Skill）
 ├── AGENTS.md                    # 給 AI Agent 員工的硬性執行護欄
 ├── .gitignore
 └── README.md
@@ -288,7 +298,7 @@ Playwright 本身已透過 Trace、截圖與錄影自動記錄 UI 操作細節�
   - `docs`：撰寫或更新文件（如 `README.md`）
   - `fix`：修正測試不穩定、Locator 或設定錯誤
   - `refactor`：重構架構程式碼（不改變測試行為）
-- **常用 `<folder>`**：`root`、`01-feature-based`、`02-classic-pom`、`03-vertical-slice`、`04-bdd-pytest`、`05-enterprise-multilayer`、`.github/workflows`
+- **常用 `<folder>`**：`root`、`01-feature-based`、`02-classic-pom`、`03-vertical-slice`、`04-bdd-pytest`、`05-enterprise-multilayer`、`qa-onboarding-agent`、`.github/workflows`
 
 範例：
 ```text
@@ -301,7 +311,13 @@ add(.github/workflows) : add path-filtered CI workflow for 01-feature-based
 
 ## 分階段 Commit 開發計畫（Incremental Commit Roadmap）
 
-以下將整體建置拆分為 **34 筆原子 Commit（Phase 0 ~ Phase 7）**，確保每筆提交範圍聚焦、每個資料夾獨立追蹤，且每個子專案完成時皆通過本地測試驗證、CI 設定與最終 Docker 容器化整合。
+以下採 **「先完善 `01`～`05` 測試框架（過程中同步補齊 Test Strategy 與黃金範本）→ Docker 容器化 → 最後串接完整 CUJ（Start → End）自動化導入引擎」** 的三段實作順序，確保每一階策略皆來自真實踩坑經驗、且最後串接 CUJ 時 5 套黃金範本全部就緒：
+
+```mermaid
+flowchart LR
+    S1["1. 先完善 01 ~ 05 測試框架<br/>(Phase 1 ~ 5)<br/>每階同步補齊 Test Strategy"] --> S2["2. 容器化與總整理<br/>(Phase 6 ~ 7)<br/>確保跨平台一致執行"]
+    S2 --> S3["3. 串接完整 CUJ：Start → End<br/>(Phase 8：qa-onboarding-agent)<br/>Stage 0 → 1 → 2(HITL) → 3 → 4 端對端驗收"]
+```
 
 ### Phase 0: Monorepo Root & Skeleton
 - [x] **#01** `docs(root) : initialize root README with architecture overview and commit roadmap`
@@ -332,25 +348,33 @@ add(.github/workflows) : add path-filtered CI workflow for 01-feature-based
 - [x] **#12** `add(.github/workflows) : add path-filtered CI workflow for 01-feature-based`
   - 檔案：`.github/workflows/01-feature-based.yml`
 
-### Phase 2: `02-classic-pom` — SauceDemo
-- [ ] **#13** `add(02-classic-pom) : scaffold uv project with base page, navbar component, and helpers`
-  - 檔案：`pyproject.toml`, `uv.lock`, `.python-version`, `test_data/accounts.json`, `src/pages/base_page.py`, `src/components/navbar.py`, `src/utils/helpers.py`
+### Phase 1.5: AI QA Governance & Onboarding Specs（Docs-First 奠基）
+- [x] **#12a** `docs(root) : add AI QA 0-to-1 test strategy, AGENTS guardrails, and architecture plan`
+  - 檔案：`AGENTS.md`, `docs/test-strategy-and-ai-workflow.md`, `docs/plan/2027-01-01-ai-qa-0-to-1-bootstrap-plan.md`, `README.md`
+- [x] **#12b** `docs(root) : add Autonomous QA Onboarding Agent spec with open-source comparison and roadmap sync`
+  - 檔案：`docs/plan/2027-01-01-autonomous-qa-onboarding-agent-spec.md`, `.gitignore`, `README.md`, `docs/plan/2027-01-01-ai-qa-0-to-1-bootstrap-plan.md`
+- [x] **#12c** `add(qa-onboarding-agent) : scaffold strategy spec, model/strategy YAML routing configs, and golden templates`
+  - 檔案：`qa-onboarding-agent/README.md`, `pyproject.toml`, `.python-version`, `specs/strategy_spec.md`, `specs/model_routing.yaml`, `specs/strategy_routing.yaml`, `specs/templates/*`
+
+### Phase 2: `02-classic-pom` — SauceDemo 👉 **Next Up**
+- [ ] **#13** `add(02-classic-pom) : scaffold uv project with sut-map, base page, navbar component, and helpers`
+  - 檔案：`pyproject.toml`, `uv.lock`, `.python-version`, `sut-map.md`, `test_data/accounts.json`, `src/pages/base_page.py`, `src/components/navbar.py`, `src/utils/helpers.py`
 - [ ] **#14** `add(02-classic-pom) : add SauceDemo page objects and storage_state auth fixtures`
   - 檔案：`src/pages/login_page.py`, `src/pages/inventory_page.py`, `src/pages/cart_page.py`, `tests/conftest.py`
 - [ ] **#15** `add(02-classic-pom) : add parametrized login and checkout E2E tests`
   - 檔案：`tests/test_login.py`, `tests/test_checkout.py`
-  - 驗證：`uv sync && uv run pytest` 全數通過
+  - 驗證：`uv sync && uv run pytest` 全數通過；同步補齊 `docs/test-strategy-and-ai-workflow.md`（登入態復用與 POM 策略）並校準 `tier2_pom_auth.py`
 - [ ] **#16** `add(.github/workflows) : add path-filtered CI workflow for 02-classic-pom`
   - 檔案：`.github/workflows/02-classic-pom.yml`
 
 ### Phase 3: `03-vertical-slice` — OrangeHRM Demo
 - [ ] **#17** `add(03-vertical-slice) : scaffold uv project with shared sidebar and auth fixtures`
-  - 檔案：`pyproject.toml`, `uv.lock`, `.python-version`, `conftest.py`, `shared/components/sidebar.py`, `shared/fixtures/auth_fixtures.py`, `shared/utils/`
+  - 檔案：`pyproject.toml`, `uv.lock`, `.python-version`, `sut-map.md`, `conftest.py`, `shared/components/sidebar.py`, `shared/fixtures/auth_fixtures.py`, `shared/utils/`
 - [ ] **#18** `add(03-vertical-slice) : add auth domain slice (page, data, tests)`
   - 檔案：`modules/auth/__init__.py`, `modules/auth/auth_page.py`, `modules/auth/auth_data.py`, `modules/auth/test_auth.py`
 - [ ] **#19** `add(03-vertical-slice) : add pim and leave domain slices`
   - 檔案：`modules/pim/*`, `modules/leave/*`
-  - 驗證：`uv sync && uv run pytest` 全數通過
+  - 驗證：`uv sync && uv run pytest` 全數通過；同步補齊 `docs/test-strategy-and-ai-workflow.md`（多模組垂直切片與小團隊／Agent 分權策略）
 - [ ] **#20** `add(.github/workflows) : add path-filtered CI workflow for 03-vertical-slice`
   - 檔案：`.github/workflows/03-vertical-slice.yml`
 
@@ -361,20 +385,20 @@ add(.github/workflows) : add path-filtered CI workflow for 01-feature-based
   - 檔案：`pages/__init__.py`, `pages/login_page.py`, `pages/cart_page.py`, `conftest.py`
 - [ ] **#23** `add(04-bdd-pytest) : add login and shopping cart step definitions`
   - 檔案：`step_defs/test_login_steps.py`, `step_defs/test_cart_steps.py`
-  - 驗證：`uv sync && uv run pytest` 全數通過
+  - 驗證：`uv sync && uv run pytest` 全數通過；同步補齊 `docs/test-strategy-and-ai-workflow.md`（BDD 導入取捨與跨職能協作策略）
 - [ ] **#24** `add(.github/workflows) : add path-filtered CI workflow for 04-bdd-pytest`
   - 檔案：`.github/workflows/04-bdd-pytest.yml`
 
 ### Phase 5: `05-enterprise-multilayer` — Practice Software Testing
 - [ ] **#25** `add(05-enterprise-multilayer) : scaffold uv project with pydantic-settings and Faker data factory`
-  - 檔案：`pyproject.toml`, `uv.lock`, `.python-version`, `config/settings.py`, `config/.env.example`, `config/.env.dev`, `test_data/user_factory.py`
+  - 檔案：`pyproject.toml`, `uv.lock`, `.python-version`, `sut-map.md`, `config/settings.py`, `config/.env.example`, `config/.env.dev`, `test_data/user_factory.py`
 - [ ] **#26** `add(05-enterprise-multilayer) : add core API clients, page objects, and layered fixtures`
   - 檔案：`core/api_clients/*`, `core/pages/home_page.py`, `core/components/*`, `core/fixtures/*`, `tests/conftest.py`
 - [ ] **#27** `add(05-enterprise-multilayer) : add headless API tests and route-mocked UI tests`
   - 檔案：`tests/api/*`, `tests/ui/*`
 - [ ] **#28** `add(05-enterprise-multilayer) : add E2E happy path and visual regression tests`
   - 檔案：`tests/e2e/*`, `tests/visual/*`
-  - 驗證：`uv sync && uv run pytest` 全數通過
+  - 驗證：`uv sync && uv run pytest` 全數通過；同步定稿 `docs/test-strategy-and-ai-workflow.md`（完整測試金字塔：API / Mock / E2E / Visual 與動態資料策略）
 - [ ] **#29** `add(.github/workflows) : add path-filtered CI workflow for 05-enterprise-multilayer`
   - 檔案：`.github/workflows/05-enterprise-multilayer.yml`
 
@@ -393,8 +417,9 @@ add(.github/workflows) : add path-filtered CI workflow for 01-feature-based
 - [ ] **#34** `docs(root) : finalize README progress checklist, Docker usage, and visual regression notes`
   - 檔案：`README.md`
 
-### Phase 8: AI QA 0 → 1 Skills Packaging（Planned — 快速部署引擎產品化）
-- [ ] **#35** `add(skills) : build sut-explorer skill for bounded Playwright SUT discovery and sut-map.md generation`
-- [ ] **#36** `add(skills) : build test-strategy-planner skill for template selection and Human-Gate test matrix generation`
-- [ ] **#37** `add(skills) : build playwright-bootstrapper skill to scaffold from 01-05 blueprints and run self-verify loop`
-- [ ] **#38** `docs(root) : benchmark 0-to-1 deployment pipeline across TodoMVC, SauceDemo, OrangeHRM, and Practice Software Testing`
+### Phase 8: `qa-onboarding-agent` — 完整 CUJ（Start → End）自動化導入落地（Planned）
+> 待 `01`～`05` 五套黃金範本與測試策略全數完善後執行，直接串通 **Start（Target URL）→ Stage 0 → Stage 1 → Stage 2（HITL）→ Stage 3 → Stage 4 → End（CI-Ready 交付）** 完整 CUJ，無需臨時降級未建置範本：
+- [ ] **#35** `add(qa-onboarding-agent) : build Stage 0-1 tools/explorer.py (aria_snapshot + bounded BFS + CAPTCHA/auth guard) and unit tests`
+- [ ] **#36** `add(qa-onboarding-agent) : build Stage 2 tools/router.py (YAML model/strategy routing across full 01-05 blueprints) and unit tests`
+- [ ] **#37** `add(qa-onboarding-agent) : add skills/qa-onboarding/SKILL.md orchestrating Start-to-End CUJ (Stage 0 to Stage 4 with HITL and self-healing)`
+- [ ] **#38** `docs(qa-onboarding-agent) : run Start-to-End CUJ benchmark across TodoMVC, SauceDemo, OrangeHRM, and Practice Software Testing`

@@ -18,6 +18,7 @@ htmlcov/
 
 # Playwright auth state & test artifacts
 .auth/
+storage_state.json
 test-results/
 playwright-report/
 blob-report/
