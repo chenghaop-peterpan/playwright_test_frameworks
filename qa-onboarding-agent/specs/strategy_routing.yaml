@@ -1,0 +1,80 @@
+# Two-Stage Strategy & Golden Template Routing Policy
+version: "1.0"
+
+discovery_profiles:
+  public-spa:
+    description: "Unauthenticated SPA or public content site; focuses on routes, ARIA tree, and localStorage."
+    default_max_depth: 2
+    default_max_pages: 10
+  auth-gated:
+    description: "Authenticated SaaS/e-commerce app using storage_state.json; scans post-login nav modules."
+    default_max_depth: 2
+    default_max_pages: 12
+  ui-api-dual:
+    description: "Frontend + REST/GraphQL backend; captures XHR/Fetch API inventory alongside ARIA snapshots."
+    default_max_depth: 2
+    default_max_pages: 12
+
+available_templates:
+  01-feature-based:
+    template_path: specs/templates/tier1_feature_based.py
+    conftest_path: specs/templates/conftest_template.py
+    complexity: simple
+  02-classic-pom:
+    template_path: specs/templates/tier2_pom_auth.py
+    conftest_path: specs/templates/conftest_template.py
+    complexity: complex
+
+fallback_map:
+  03-vertical-slice:
+    fallback_to: 02-classic-pom
+    upgrade_note: "Target architecture 03-vertical-slice is not yet implemented in this repo; degraded to tier2_pom_auth. Upgrade to modules/<domain>/ slices once multi-agent parallel development scales."
+  05-enterprise-multilayer:
+    fallback_to: 02-classic-pom
+    upgrade_note: "Target architecture 05-enterprise-multilayer is not yet implemented in this repo; degraded to tier2_pom_auth with recommended API health checks. Upgrade to API + Route Mock + E2E pyramid once 05 is ready."
+
+# Evaluated strictly in top-to-bottom priority order
+rules:
+  - name: public-smoke-only
+    description: "Degraded read-only smoke strategy when CAPTCHA or unauthenticated login wall blocks deep exploration."
+    target_template: 01-feature-based
+    smoke_budget: "1-2 public routes"
+    essential_budget: "0 (blocked or degraded until auth/CAPTCHA is resolved)"
+    when:
+      any:
+        - captcha_detected
+        - unauthenticated_auth_wall
+
+  - name: api-plus-e2e
+    description: "Multi-layer strategy for API-heavy web apps; push contract checks to API layer and keep E2E lean."
+    target_template: 05-enterprise-multilayer
+    smoke_budget: "2-4 core routes + API health check"
+    essential_budget: "1-3 core E2E journeys"
+    when:
+      api_endpoints_count_gte: 5
+
+  - name: modular-vertical-slice
+    description: "Domain-sliced strategy for multi-module admin/ERP dashboards suited for small-team + multi-agent work."
+    target_template: 03-vertical-slice
+    smoke_budget: "1 route per primary nav module"
+    essential_budget: "1 core journey per critical domain (max 3 total for 0-to-1)"
+    when:
+      nav_modules_count_gte: 4
+
+  - name: saas-core-e2e
+    description: "POM + storage_state strategy for authenticated multi-page SaaS or e-commerce flows."
+    target_template: 02-classic-pom
+    smoke_budget: "2-4 key routes"
+    essential_budget: "2-3 core E2E journeys reusing storage_state"
+    when:
+      any:
+        - has_storage_state
+        - pages_discovered_gte_4
+
+  - name: poc-light
+    description: "Zero-overengineering feature-based strategy for lightweight public SPAs and rapid POCs."
+    target_template: 01-feature-based
+    smoke_budget: "1-2 primary routes"
+    essential_budget: "1-2 core feature journeys"
+    when:
+      default: true

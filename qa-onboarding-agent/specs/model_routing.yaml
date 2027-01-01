@@ -1,0 +1,43 @@
+# Model Routing Policy (Dual-Mode: Agent Skill Subagents & Future Standalone LLM API CLI)
+version: "1.0"
+default_provider: antigravity_subagent
+
+stages:
+  stage1_explore_summary:
+    description: "Summarize ARIA snapshots and route findings produced by tools/explorer.py"
+    tier: fast
+
+  stage2_plan_alignment:
+    description: "Review deterministic strategy selection and draft high-ROI test_plan.md"
+    tier: reasoning
+
+  stage3_code_generation:
+    description: "Translate approved test_plan.md into Pytest code strictly from golden templates"
+    tier: fast
+    complex_template_tier: balanced
+    complex_templates:
+      - 02-classic-pom
+      - 03-vertical-slice
+      - 05-enterprise-multilayer
+
+  stage4_self_healing:
+    description: "Diagnose pytest failures and Playwright traces with escalation on repeated retries"
+    max_retries: 3
+    retry_tiers:
+      1: balanced
+      2: reasoning
+      3: reasoning
+
+provider_profiles:
+  antigravity_subagent:
+    fast: flash
+    balanced: inherit
+    reasoning: pro
+  gemini_api:
+    fast: gemini-2.5-flash
+    balanced: gemini-2.5-pro
+    reasoning: gemini-2.5-pro
+  openai_api:
+    fast: gpt-4.1-mini
+    balanced: gpt-4.1
+    reasoning: o3

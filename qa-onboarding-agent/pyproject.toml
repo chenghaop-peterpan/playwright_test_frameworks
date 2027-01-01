@@ -1,0 +1,38 @@
+[project]
+name = "qa-onboarding-agent"
+version = "0.1.0"
+description = "Autonomous Playwright (Python / Pytest) 0-to-1 QA onboarding engine POC"
+requires-python = ">=3.11"
+dependencies = [
+    "pytest>=8.3.0",
+    "pytest-playwright>=0.6.2",
+    "pyyaml>=6.0.2",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = [
+    "--base-url=https://demo.playwright.dev/todomvc",
+    "--screenshot=only-on-failure",
+    "--full-page-screenshot",
+    "--tracing=retain-on-failure",
+    "--video=retain-on-failure",
+    "--output=test-results",
+    "-v",
+    "--tb=short",
+    "-ra",
+    "--durations=5",
+    "--strict-markers",
+    "--strict-config",
+]
+markers = [
+    "unit: Fast offline unit tests for explorer and routing engines",
+    "smoke: Fast read-only availability and health checks",
+    "essential: Core business-critical E2E flows (1 to 3 primary journeys)",
+    "p0: Release-blocking critical flows",
+    "p1: High-priority functional flows",
+    "p2: Secondary or degraded checks",
+]
+log_level = "INFO"
+log_format = "%(asctime)s [%(levelname)8s] %(name)s:%(filename)s:%(lineno)d - %(message)s"
+log_date_format = "%H:%M:%S"
