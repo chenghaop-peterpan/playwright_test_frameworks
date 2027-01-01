@@ -24,9 +24,16 @@ class PrimaryWorkspacePage:
         self.heading: Locator = page.get_by_role("heading").first
         self.primary_action: Locator = page.get_by_role("button").first
 
-    def open(self, path: str = "") -> None:
+    def open(self, path: str = "", *, check_http_ok: bool = True) -> None:
+        """Navigate to a workspace route.
+
+        Calibrated from 02-classic-pom (SauceDemo): pass `check_http_ok=False` for
+        static-hosted SPA deep routes that return an HTTP 404 shell before client-side
+        routing hydrates, then assert loaded state with Web-First Assertions.
+        """
         response = self.page.goto(path)
-        assert response is not None and response.ok, f"Failed to open {path!r}: {response}"
+        if check_http_ok:
+            assert response is not None and response.ok, f"Failed to open {path!r}: {response}"
 
     def assert_loaded(self) -> None:
         expect(self.heading).to_be_visible()
