@@ -1,0 +1,40 @@
+[project]
+name = "playwright-02-classic-pom"
+version = "0.1.0"
+description = "Classic Page Object Model + reusable UI components + storage_state auth fixtures targeting SauceDemo"
+requires-python = ">=3.11"
+dependencies = [
+    "pytest>=8.3.0",
+    "pytest-playwright>=0.6.2",
+]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+addopts = [
+    "--base-url=https://www.saucedemo.com",
+    "--screenshot=only-on-failure",
+    "--full-page-screenshot",
+    "--tracing=retain-on-failure",
+    "--video=retain-on-failure",
+    "--output=test-results",
+    "-v",
+    "--tb=short",
+    "-ra",
+    "--durations=5",
+    "--strict-markers",
+    "--strict-config",
+]
+markers = [
+    "smoke: Fast sanity gate verifying SauceDemo availability and authenticated entry",
+    "regression: Full functional and edge-case coverage",
+    "p0: Release-blocking critical flows",
+    "p1: High-priority feature flows",
+    "p2: Edge cases and minor validations",
+    "auth: Authentication and login validation tests",
+    "checkout: Inventory, cart, and checkout E2E tests",
+    "slow: Long-running tests excluded from fast PR runs",
+]
+log_level = "INFO"
+log_format = "%(asctime)s [%(levelname)8s] %(name)s:%(filename)s:%(lineno)d - %(message)s"
+log_date_format = "%H:%M:%S"

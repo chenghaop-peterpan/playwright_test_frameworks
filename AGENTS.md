@@ -7,10 +7,14 @@
 ## 1. 環境與專案隔離紅線
 
 1. **禁止在根目錄建立虛擬環境或 `pyproject.toml`**：`01`～`05` 各自為獨立 `uv` 專案（`Python >= 3.11`），彼此嚴格隔離。
-2. **所有 Python / Pytest / Playwright 指令必須先進入目標子專案目錄並透過 `uv run` 執行**：
+2. **所有 Python / Pytest / Playwright 指令必須於目標子專案內執行，或從根目錄透過 `uv run --directory <subproject>` 執行**（嚴禁於根目錄直接跑裸 `pytest <subproject>/tests`，避免漏載子專案 `pyproject.toml` 導致 `ModuleNotFoundError` 或遺失 `--base-url`）：
    ```bash
-   cd 01-feature-based
+   # 方式一：進入子專案
+   cd 02-classic-pom
    uv run pytest
+
+   # 方式二：從 Monorepo 根目錄直接指定子專案
+   uv run --directory 02-classic-pom pytest
    ```
 3. **禁止提交暫存與執行產物**：不得將 `.venv/`、`test-results/`、`.auth/`、`.pytest_cache/` 或含真實機密的 `.env` 納入版控。
 

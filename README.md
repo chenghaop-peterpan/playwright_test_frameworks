@@ -188,11 +188,11 @@ docker compose run --rm 05-enterprise-multilayer
 - [uv](https://docs.astral.sh/uv/) 套件管理工具
 
 ### 基本執行流程
-請進入目標子專案目錄後，在該專案的獨立環境中同步相依套件、安裝瀏覽器並執行測試：
+由於各子專案嚴格隔離（獨立 `.venv` 與 `pyproject.toml` / `pytest.ini`），請透過以下**兩種正確路徑方式**擇一執行（**切勿**在根目錄直接跑裸 `pytest 02-classic-pom/tests`，否則會因漏載子專案設定檔而發生 `ModuleNotFoundError: No module named 'src'` 或遺失 `--base-url`）：
 
 ```bash
-# 以 01-feature-based 為例（其他子專案將目錄名稱替換即可）
-cd 01-feature-based
+# 方式一：先進入目標子專案目錄（以 02-classic-pom 為例，其他子專案替換目錄名即可）
+cd 02-classic-pom
 
 # 1. 建立該子專案獨立虛擬環境並安裝依賴
 uv sync
@@ -202,6 +202,13 @@ uv run playwright install chromium
 
 # 3. 執行該子專案全部測試
 uv run pytest
+```
+
+```bash
+# 方式二：留在 Monorepo 根目錄直接指定子專案執行（推薦快捷指令）
+uv run --directory 01-feature-based pytest
+uv run --directory 02-classic-pom pytest
+uv run --directory 02-classic-pom pytest -m "smoke or p0"
 ```
 
 ### 常用 `pytest-playwright` 除錯與篩選指令
