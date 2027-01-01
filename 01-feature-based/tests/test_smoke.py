@@ -5,6 +5,7 @@ from playwright.sync_api import Page, expect
 
 
 @pytest.mark.smoke
+@pytest.mark.p0
 def test_todomvc_page_loads_with_title_and_input(page: Page) -> None:
     """Verify the TodoMVC homepage loads with the expected title and input field."""
     page.goto("")

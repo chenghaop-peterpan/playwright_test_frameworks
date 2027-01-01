@@ -1,6 +1,6 @@
 # 01. Feature-Based Structure (`01-feature-based/`)
 
-> 狀態：🚧 In Progress（Phase 1 — 基礎測試已完成，進階練習案例待自行實作）
+> 狀態：✅ Completed（Phase 1 — 已完成全部 8 個測試與 0 → 1 最小閉環驗證）
 
 ## 架構定位與設計理念
 
@@ -58,19 +58,20 @@
 
 ## 測試案例規格表（Test Matrix）
 
-本專案依功能面切分為 3 支測試檔，包含 **3 個已實作的核心基準測試**與 **4 個建議動手實作的練習任務**：
+本專案依功能面與風險分層切分為 4 支測試檔，共 **8 個自動化測試案例**（同時作為 [0 → 1 測試策略與 AI 工作流](../docs/test-strategy-and-ai-workflow.md) 的第一場閉環驗證，探勘地圖見 [sut-map.md](./sut-map.md)）：
 
-| 狀態 | 檔案 | Marker | 建議測試名稱 | 具體測試步驟與驗收條件 | 對應風險 / 練習重點 |
+| 狀態 | 檔案 | Markers | 測試名稱 | 具體測試步驟與驗收條件 | 對應風險 / 閘門 |
 | :-: | :--- | :-: | :--- | :--- | :--- |
-| ✅ | `tests/test_smoke.py` | `smoke` | `test_todomvc_page_loads_with_title_and_input` | 開啟首頁 -> 驗證標題含 `TodoMVC`、`todos` 主標題可見、輸入框可見且可輸入 | 站台基本可用性（Smoke） |
-| ✅ | `tests/todo/test_add_delete.py` | `todo` | `test_add_complete_and_delete_todos` | 載入 `todos.json` 新增 3 筆 -> 勾選第 1 筆完成並驗證 `completed` 樣式與 `2 items left` -> `hover()` 第 2 筆點擊 `Delete` -> 驗證剩餘 2 筆與 `1 item left` | 核心 CRUD、外部資料、`hover()` 互動 |
-| ✅ | `tests/todo/test_filter_complete.py` | `todo` | `test_filter_todos_by_all_active_and_completed` | 新增 3 筆並完成第 2 筆 -> 依序點擊 `Active`（2 筆）、`Completed`（1 筆）、`All`（3 筆）並驗證顯示文字 | 狀態篩選與列表條件渲染 |
-| 📝 | `tests/todo/test_add_delete.py` | `todo` | `test_blank_todo_is_ignored` | 在輸入框填入純空白 `"   "` 並按 `Enter` -> 驗證 `todo-item` 筆數維持 `0` | 邊界輸入 / 前端 `trim()` 驗證 |
-| 📝 | `tests/todo/test_add_delete.py` | `todo` | `test_edit_todo_and_cancel_with_escape` | 新增 1 筆 -> `dblclick()` 修改文字後按 `Escape` 驗證還原原文字 -> 再次 `dblclick()` 修改後按 `Enter` 驗證更新成功 | 雙擊編輯與鍵盤互動（`Escape` / `Enter`） |
-| 📝 | `tests/todo/test_filter_complete.py` | `todo` | `test_toggle_all_and_clear_completed` | 新增 3 筆 -> 驗證 `Clear completed` 初始隱藏 -> 勾選 `Mark all as complete` 驗證全完成與 `0 items left` -> 點擊 `Clear completed` 驗證清單清空且按鈕隱藏 | 批次操作與條件顯示控制 |
-| 📝 | `tests/todo/test_filter_complete.py` | `todo` | `test_todos_persist_after_page_reload` | 新增 3 筆並完成第 1 筆 -> 執行 `page.reload()` -> 驗證清單文字、完成樣式/勾選狀態與 `2 items left` 皆完整保留 | SPA `localStorage` 資料持久化 |
+| ✅ | `tests/test_smoke.py` | `smoke`, `p0` | `test_todomvc_page_loads_with_title_and_input` | 開啟首頁 -> 驗證標題含 `TodoMVC`、`todos` 主標題可見、輸入框可見且可輸入 | Gate 1：站台基本可用性 |
+| ✅ | `tests/todo/test_add_delete.py` | `todo`, `p0` | `test_add_complete_and_delete_todos` | 載入 `todos.json` 新增 3 筆 -> 勾選第 1 筆完成並驗證 `completed` 樣式與 `2 items left` -> `hover()` 第 2 筆點擊 `Delete` -> 驗證剩餘 2 筆與 `1 item left` | Gate 1：核心 CRUD、外部資料、`hover()` 互動 |
+| ✅ | `tests/todo/test_filter_complete.py` | `todo`, `p0` | `test_filter_todos_by_all_active_and_completed` | 新增 3 筆並完成第 2 筆 -> 依序點擊 `Active`（2 筆）、`Completed`（1 筆）、`All`（3 筆）並驗證顯示文字 | Gate 1：狀態篩選與列表條件渲染 |
+| ✅ | `tests/todo/test_add_delete.py` | `todo`, `p1`, `regression` | `test_blank_todo_is_ignored` | 在輸入框填入純空白 `"   "` 並按 `Enter` -> 驗證 `todo-item` 筆數維持 `0` | Gate 2：邊界輸入 / 前端 `trim()` 驗證 |
+| ✅ | `tests/todo/test_add_delete.py` | `todo`, `p1`, `regression` | `test_edit_todo_and_cancel_with_escape` | 新增 1 筆 -> `dblclick()` 修改文字後按 `Escape` 驗證還原原文字 -> 再次 `dblclick()` 修改後按 `Enter` 驗證更新成功 | Gate 2：雙擊編輯與鍵盤互動（`Escape` / `Enter`） |
+| ✅ | `tests/todo/test_filter_complete.py` | `todo`, `p1`, `regression` | `test_toggle_all_and_clear_completed` | 新增 3 筆 -> 驗證 `Clear completed` 初始隱藏 -> 勾選 `Mark all as complete` 驗證全完成與 `0 items left` -> 點擊 `Clear completed` 驗證清單清空且按鈕隱藏 | Gate 2：批次操作與條件顯示控制 |
+| ✅ | `tests/todo/test_filter_complete.py` | `todo`, `p1`, `regression` | `test_todos_persist_after_page_reload` | 新增 3 筆並完成第 1 筆 -> 執行 `page.reload()` -> 驗證清單文字、完成樣式/勾選狀態與 `2 items left` 皆完整保留 | Gate 2：SPA `localStorage` 資料持久化 |
+| ✅ | `tests/test_open_todomvc.py` | `p2`, `regression` | `test_open_todomvc_link_has_expected_href` | 開啟首頁 -> 驗證 `"real TodoMVC app."` 外連可見且 `href` 為 `https://todomvc.com/`（不跨站導航避免第三方站台抖動） | Gate 3：外部連結屬性驗證 |
 
-> **圖例**：`✅` 已實作通過 ｜ `📝` 留給你動手實作的練習項目（寫完可執行 `uv run pytest -v` 驗證並將狀態改成 `✅`！）
+> **圖例**：`✅` 已實作並通過驗證 ｜ `📝` 待實作項目
 
 ---
 
@@ -82,9 +83,11 @@
 │   ├── todo/
 │   │   ├── test_add_delete.py       # CRUD、空白輸入邊界、雙擊編輯與取消
 │   │   └── test_filter_complete.py  # 篩選、全選/清空已完成、重整持久化
-│   └── test_smoke.py                # 頁面可用性冒煙測試
+│   ├── test_open_todomvc.py         # 外部連結屬性驗證（p2）
+│   └── test_smoke.py                # 頁面可用性冒煙測試（smoke / p0）
 ├── test_data/
 │   └── todos.json                   # 外部測試資料（待辦清單文字）
+├── sut-map.md                       # Phase B 安全走迷宮探勘地圖標準範本
 ├── .python-version                  # 固定 Python 3.12（確保套件相容性）
 ├── pytest.ini                       # base-url、strict markers 與失敗診斷設定
 ├── pyproject.toml                   # 獨立子專案相依宣告
@@ -185,7 +188,7 @@ uv run playwright show-trace test-results/<failed-test-folder>/trace.zip
 - [x] **`pytest.ini` 基礎配置**：善用 `--base-url`（含子路徑 `/todomvc` 時以 `page.goto("")` 保留完整路徑）、`--strict-markers` 管理 `smoke` / `todo` 分組，以及失敗自動留存截圖與 Trace。
 - [x] **韌性定位器（Resilient Locators）**：使用 `get_by_placeholder`、`get_by_role`、`get_by_label`、`get_by_test_id` 搭配 `.filter(has_text=...)` 與範圍限定（scoping），避開脆弱的 CSS 階層與 XPath。
 - [x] **Web-First Assertions**：全面使用 `expect(...)`（如 `to_have_count`、`to_have_text`、`to_have_class`、`to_be_checked`、`to_be_hidden`）自動重試等待，徹底杜絕 `time.sleep()`。
-- [ ] **完成 4 個進階動手練習案例**：親手實作空白輸入、雙擊編輯/取消、全選清空、重整持久化並全數通過 `uv run pytest`。
+- [x] **完成 4 個進階動手練習案例**：實作空白輸入、雙擊編輯/取消、全選清空、重整持久化並全數通過 `uv run pytest`（含三層閘門驗證）。
 
 ---
 

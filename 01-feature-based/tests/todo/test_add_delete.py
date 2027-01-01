@@ -20,6 +20,7 @@ def _add_todos(page: Page, items: list[str]) -> None:
 
 
 @pytest.mark.todo
+@pytest.mark.p0
 def test_add_complete_and_delete_todos(page: Page) -> None:
     """Add todos from JSON, mark one completed, verify counts, and delete a todo."""
     todos = _load_todos()
@@ -53,3 +54,54 @@ def test_add_complete_and_delete_todos(page: Page) -> None:
     expect(todo_items).to_have_count(len(expected_remaining))
     expect(todo_titles).to_have_text(expected_remaining)
     expect(todo_count).to_have_text("1 item left")
+
+
+@pytest.mark.todo
+@pytest.mark.p1
+@pytest.mark.regression
+def test_blank_todo_is_ignored(page: Page) -> None:
+    """Verify submitting whitespace-only input does not create a todo item."""
+    page.goto("")
+
+    new_todo_input = page.get_by_placeholder("What needs to be done?")
+    new_todo_input.fill("   ")
+    new_todo_input.press("Enter")
+
+    expect(page.get_by_test_id("todo-item")).to_have_count(0)
+    expect(new_todo_input).to_be_visible()
+    expect(new_todo_input).to_be_enabled()
+
+
+@pytest.mark.todo
+@pytest.mark.p1
+@pytest.mark.regression
+def test_edit_todo_and_cancel_with_escape(page: Page) -> None:
+    """Verify double-click editing cancels on Escape and saves on Enter."""
+    original_text = "Write Playwright smoke test"
+    canceled_text = "Temporary unsaved edit"
+    updated_text = "Write resilient Playwright tests"
+
+    page.goto("")
+    _add_todos(page, [original_text])
+
+    todo_item = page.get_by_test_id("todo-item").first
+    todo_title = page.get_by_test_id("todo-title").first
+    edit_input = page.get_by_role("textbox", name="Edit")
+
+    # Cancel edit with Escape and confirm original text is preserved
+    todo_item.dblclick()
+    expect(edit_input).to_be_visible()
+    edit_input.fill(canceled_text)
+    edit_input.press("Escape")
+
+    expect(edit_input).to_be_hidden()
+    expect(todo_title).to_have_text(original_text)
+
+    # Confirm edit with Enter and verify updated text persists
+    todo_item.dblclick()
+    expect(edit_input).to_be_visible()
+    edit_input.fill(updated_text)
+    edit_input.press("Enter")
+
+    expect(edit_input).to_be_hidden()
+    expect(todo_title).to_have_text(updated_text)
