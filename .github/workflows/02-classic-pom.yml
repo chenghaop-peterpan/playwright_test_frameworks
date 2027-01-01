@@ -1,0 +1,74 @@
+name: 02 - Classic POM (SauceDemo)
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "02-classic-pom/**"
+      - ".github/workflows/02-classic-pom.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "02-classic-pom/**"
+      - ".github/workflows/02-classic-pom.yml"
+  workflow_dispatch:
+    inputs:
+      marker:
+        description: "Pytest marker to run (select 'all' to run the full suite)"
+        required: false
+        default: "all"
+        type: choice
+        options:
+          - all
+          - smoke
+          - auth
+          - checkout
+          - p0
+          - p1
+          - regression
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Playwright Tests (Chromium)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: 02-classic-pom
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install uv and cache dependencies
+        uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+          cache-dependency-glob: "02-classic-pom/uv.lock"
+
+      - name: Sync isolated Python environment
+        run: uv sync --frozen
+
+      - name: Install Playwright Chromium and OS dependencies
+        run: uv run playwright install --with-deps chromium
+
+      - name: Run Playwright test suite
+        run: |
+          if [ "${{ inputs.marker }}" != "" ] && [ "${{ inputs.marker }}" != "all" ]; then
+            uv run pytest -m "${{ inputs.marker }}"
+          else
+            uv run pytest
+          fi
+
+      - name: Upload failure artifacts (screenshots, videos, traces)
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: 02-classic-pom-test-results
+          path: 02-classic-pom/test-results/
+          if-no-files-found: ignore
+          retention-days: 7
