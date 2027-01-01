@@ -1,0 +1,25 @@
+{
+  "standard_user": {
+    "username": "standard_user",
+    "password": "secret_sauce"
+  },
+  "locked_out_user": {
+    "username": "locked_out_user",
+    "password": "secret_sauce",
+    "expected_error": "Sorry, this user has been locked out."
+  },
+  "invalid_user": {
+    "username": "standard_user",
+    "password": "wrong_password",
+    "expected_error": "Username and password do not match any user in this service"
+  },
+  "checkout_customer": {
+    "first_name": "Peter",
+    "last_name": "Pan",
+    "postal_code": "10001"
+  },
+  "checkout_items": [
+    "Sauce Labs Backpack",
+    "Sauce Labs Bike Light"
+  ]
+}
