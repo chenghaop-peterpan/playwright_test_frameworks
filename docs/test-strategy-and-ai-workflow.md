@@ -126,6 +126,10 @@ Agent 讀取 `sut-map.md` 後，輸出「**架構選型建議**」與「**待審
   - **認證隔離雙軌設計**：以 Session 級 `storage_state`（`.auth/standard_user.json`）加速所有業務測試（`authenticated_page`），同時保留乾淨未登入的 `login_page` 供正反向認證測試使用，避免登入 Cookie 污染登入測試。
   - **自訂 Test ID 屬性全域對齊**：若 SUT 使用 `data-test`（而非預設 `data-testid`），在 `conftest.py` 以 `playwright.selectors.set_test_id_attribute("data-test")` 一次對齊，保持所有 Page Object 定位器一致簡潔。
   - **靜態託管 SPA 深層路由 404 Fallback**：靜態託管 SPA 直接存取深層路徑（如 `/inventory.html`）時，伺服器可能先回傳 HTTP `404` 外殼再由前端 Router 接管；`BasePage.navigate()` 應提供 `check_http_ok=False` 選項並立即搭配核心 DOM Web-First Assertions（`expect_loaded()`）驗證，且 `conftest.py` 健康檢查應鎖定同源 `>= 500` 而非 `404`。
+- **Phase 3（`03-vertical-slice` / OrangeHRM Demo）實戰回饋**：
+  - **`pytest_plugins` + 零跨 Slice 耦合**：根目錄 `conftest.py` 僅以 `pytest_plugins` 載入 `shared.fixtures.auth_fixtures`；各業務切片（`auth`、`pim`、`leave`）彼此完全零匯入，驗證了「人類管 `shared/`、多個 Agent 並行開發不同 Slice」的可行性。
+  - **共享公開資料庫抗污染**：面對全球共享 Demo 或共用 Staging DB，嚴禁寫死特定紀錄名稱；改為動態讀取首列現有 ID 再精準查詢，且負面測試資料必須符合欄位格式／長度限制（例如 OrangeHRM `Employee Id` 上限 10 字元，超長會誤觸 `422` 而非 `No Records Found`）。
+  - **慢速 SPA 導航與 Strict Mode 防呆**：對載入較慢的遠端 SPA 改用 `wait_until="domcontentloaded"` 搭配較寬鬆的 `expect(..., timeout=15_000)`；面對部分匹配標題（如 `Leave` vs. `Leave List`）一律明確加上 `exact=True`。
 
 ---
 

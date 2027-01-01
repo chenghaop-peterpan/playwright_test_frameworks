@@ -1,0 +1,75 @@
+name: 03 - Vertical Slice (OrangeHRM)
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "03-vertical-slice/**"
+      - ".github/workflows/03-vertical-slice.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "03-vertical-slice/**"
+      - ".github/workflows/03-vertical-slice.yml"
+  workflow_dispatch:
+    inputs:
+      marker:
+        description: "Pytest marker to run (select 'all' to run the full suite)"
+        required: false
+        default: "all"
+        type: choice
+        options:
+          - all
+          - smoke
+          - auth
+          - pim
+          - leave
+          - p0
+          - p1
+          - regression
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Playwright Tests (Chromium)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: 03-vertical-slice
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install uv and cache dependencies
+        uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+          cache-dependency-glob: "03-vertical-slice/uv.lock"
+
+      - name: Sync isolated Python environment
+        run: uv sync --frozen
+
+      - name: Install Playwright Chromium and OS dependencies
+        run: uv run playwright install --with-deps chromium
+
+      - name: Run Playwright test suite
+        run: |
+          if [ "${{ inputs.marker }}" != "" ] && [ "${{ inputs.marker }}" != "all" ]; then
+            uv run pytest -m "${{ inputs.marker }}"
+          else
+            uv run pytest
+          fi
+
+      - name: Upload failure artifacts (screenshots, videos, traces)
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: 03-vertical-slice-test-results
+          path: 03-vertical-slice/test-results/
+          if-no-files-found: ignore
+          retention-days: 7

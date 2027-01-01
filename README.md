@@ -43,7 +43,7 @@ flowchart LR
 | :-: | :--- | :--- | :--- | :--- | :--- | :-: |
 | `01` | **Feature-Based**<br/>([01-feature-based](./01-feature-based/)) | [Playwright TodoMVC](https://demo.playwright.dev/todomvc) | 依功能分類測試、外部 JSON 測試資料、`sut-map.md` 探勘範本、零過度設計 | `pytest`, `pytest-playwright` | 小型專案、POC 驗證、快速 Smoke Test、單人維護 | ✅ Completed |
 | `02` | **Classic POM + Fixtures**<br/>([02-classic-pom](./02-classic-pom/)) | [SauceDemo](https://www.saucedemo.com) | 標準 Page Object Model、可重用 UI Component、`conftest.py` 注入、`storage_state` 登入態復用 | `pytest`, `pytest-playwright` | 中型電商/SaaS 專案、多頁面共用元件、需加速登入流程 | ✅ Completed |
-| `03` | **Vertical Slice / DDD**<br/>([03-vertical-slice](./03-vertical-slice/)) | [OrangeHRM Demo](https://opensource-demo.orangehrmlive.com) | 依業務領域（Auth / PIM / Leave）高內聚封裝 Page、Test 與 Data，透過 `pytest_plugins` 載入共用 Fixture | `pytest`, `pytest-playwright` | 多團隊協作、大型模組化後台系統（ERP / HRM / CRM） | 🚧 Planned |
+| `03` | **Vertical Slice / DDD**<br/>([03-vertical-slice](./03-vertical-slice/)) | [OrangeHRM Demo](https://opensource-demo.orangehrmlive.com) | 依業務領域（Auth / PIM / Leave）高內聚封裝 Page、Test 與 Data，透過 `pytest_plugins` 載入共用 Fixture | `pytest`, `pytest-playwright` | 多團隊協作、小團隊＋多 Agent 並行、大型模組化後台系統（ERP / HRM / CRM） | ✅ Completed |
 | `04` | **BDD (pytest-bdd)**<br/>([04-bdd-pytest](./04-bdd-pytest/)) | [SauceDemo](https://www.saucedemo.com) | Gherkin `.feature` 活文件（Living Documentation）、Step Definitions 與底層 POM 分離 | `pytest`, `pytest-playwright`, `pytest-bdd` | 需與 PM / QA / 非技術利害關係人對齊驗收標準（ATDD / BDD） | 🚧 Planned |
 | `05` | **Enterprise Multi-Layer**<br/>([05-enterprise-multilayer](./05-enterprise-multilayer/)) | [Practice Software Testing](https://practicesoftwaretesting.com) & [REST API](https://api.practicesoftwaretesting.com) | 完整測試金字塔：API (`APIRequestContext`)、Mocked UI (`page.route`)、E2E、Visual Regression、多環境設定與 Faker 動態資料工廠 | `pytest`, `pytest-playwright`, `pydantic-settings`, `faker` | 企業級產品、高頻 CI/CD、需要前後端解耦測試與視覺回歸保護 | 🚧 Planned |
 
@@ -374,18 +374,18 @@ flowchart LR
 - [x] **#16** `add(.github/workflows) : add path-filtered CI workflow for 02-classic-pom`
   - 檔案：`.github/workflows/02-classic-pom.yml`
 
-### Phase 3: `03-vertical-slice` — OrangeHRM Demo 👉 **Next Up**
-- [ ] **#17** `add(03-vertical-slice) : scaffold uv project with shared sidebar and auth fixtures`
+### Phase 3: `03-vertical-slice` — OrangeHRM Demo
+- [x] **#17** `add(03-vertical-slice) : scaffold uv project with shared sidebar and auth fixtures`
   - 檔案：`pyproject.toml`, `uv.lock`, `.python-version`, `sut-map.md`, `conftest.py`, `shared/components/sidebar.py`, `shared/fixtures/auth_fixtures.py`, `shared/utils/`
-- [ ] **#18** `add(03-vertical-slice) : add auth domain slice (page, data, tests)`
+- [x] **#18** `add(03-vertical-slice) : add auth domain slice (page, data, tests)`
   - 檔案：`modules/auth/__init__.py`, `modules/auth/auth_page.py`, `modules/auth/auth_data.py`, `modules/auth/test_auth.py`
-- [ ] **#19** `add(03-vertical-slice) : add pim and leave domain slices`
-  - 檔案：`modules/pim/*`, `modules/leave/*`
-  - 驗證：`uv sync && uv run pytest` 全數通過；同步補齊 `docs/test-strategy-and-ai-workflow.md`（多模組垂直切片與小團隊／Agent 分權策略）
-- [ ] **#20** `add(.github/workflows) : add path-filtered CI workflow for 03-vertical-slice`
+- [x] **#19** `add(03-vertical-slice) : add pim and leave domain slices`
+  - 檔案：`modules/pim/*`, `modules/leave/*`, `README.md`
+  - 驗證：`uv run --directory 03-vertical-slice pytest` 全數通過（9 passed）；同步補齊 `docs/test-strategy-and-ai-workflow.md`（多模組垂直切片、共享 DB 抗污染與慢速 SPA 實戰策略）
+- [x] **#20** `add(.github/workflows) : add path-filtered CI workflow for 03-vertical-slice`
   - 檔案：`.github/workflows/03-vertical-slice.yml`
 
-### Phase 4: `04-bdd-pytest` — SauceDemo (pytest-bdd)
+### Phase 4: `04-bdd-pytest` — SauceDemo (pytest-bdd) 👉 **Next Up**
 - [ ] **#21** `add(04-bdd-pytest) : scaffold uv project with Gherkin feature files`
   - 檔案：`pyproject.toml`, `uv.lock`, `.python-version`, `features/login.feature`, `features/shopping_cart.feature`
 - [ ] **#22** `add(04-bdd-pytest) : add underlying POM pages and shared pytest-bdd hooks`
