@@ -164,8 +164,8 @@ qa-onboarding-agent/
 
 - [x] **Phase 1 & 1.5（已完成）**：`01-feature-based` 最小閉環、跨專案策略指南、`AGENTS.md`、本規格書與 `qa-onboarding-agent/specs/` 雙模式 YAML 路由設定
 - [ ] **Phase 2 ~ 5（👉 當前主線：完善 `01`～`05` 框架並同步迭代補齊 Test Strategy）**：
-  - [ ] `02-classic-pom`（SauceDemo）→ 補齊 POM / `storage_state` 策略並校準 `tier2_pom_auth.py`
-  - [ ] `03-vertical-slice`（OrangeHRM）→ 補齊多模組分權策略並建立 `03` 黃金範本
+  - [x] `02-classic-pom`（SauceDemo）→ 已補齊 POM / `storage_state` / SPA 404 Fallback 策略並校準 `tier2_pom_auth.py`
+  - [ ] `03-vertical-slice`（OrangeHRM）→ 👉 Next Up：補齊多模組分權策略並建立 `03` 黃金範本
   - [ ] `04-bdd-pytest`（SauceDemo BDD）→ 補齊跨職能 BDD 取捨策略
   - [ ] `05-enterprise-multilayer`（Practice Software Testing）→ 定稿完整測試金字塔策略並建立 `05` 黃金範本
 - [ ] **Phase 6 ~ 7（容器化與跨平台驗證）**：完成 Docker 隔離執行與 Linux 視覺回歸基準驗證

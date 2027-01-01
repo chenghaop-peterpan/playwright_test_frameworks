@@ -72,8 +72,8 @@ flowchart TD
 - [x] **Step 5**：於 `01-feature-based` 跑通最小閉環（產出 `sut-map.md` 範本、補齊 `p0`/`p1`/`p2` Marker、修正 `test_open_todomvc.py`、完成剩餘 4 個練習測試並全數通過 `uv run pytest`）
 - [x] **Step 6（Docs-First 奠基）**：完成 `Autonomous QA Onboarding Agent` 規格書與開源生態差異化定位（[`2027-01-01-autonomous-qa-onboarding-agent-spec.md`](./2027-01-01-autonomous-qa-onboarding-agent-spec.md)），並建立 `qa-onboarding-agent/specs/` 雙模式 YAML 模型／策略路由與黃金範本骨架
 - [ ] **Step 7（👉 主線 1 — 先完善 `01`～`05` 框架並同步補齊 Test Strategy）**：
-  - [ ] `02-classic-pom`（SauceDemo）→ 同步補齊 POM / `storage_state` 實戰策略
-  - [ ] `03-vertical-slice`（OrangeHRM）→ 同步補齊垂直切片與多 Agent 分權策略
+  - [x] `02-classic-pom`（SauceDemo）→ 同步補齊 POM / `storage_state` / SPA 404 Fallback 實戰策略
+  - [ ] `03-vertical-slice`（OrangeHRM）→ 👉 Next Up：補齊垂直切片與多 Agent 分權策略
   - [ ] `04-bdd-pytest`（SauceDemo BDD）→ 同步補齊 BDD 導入取捨策略
   - [ ] `05-enterprise-multilayer`（Practice Software Testing）→ 同步定稿完整測試金字塔（API / Mock / E2E / Visual / Faker）策略
 - [ ] **Step 8（容器化一致驗證）**：完成 Phase 6～7 Docker 容器化與 Linux 視覺回歸一致性驗證

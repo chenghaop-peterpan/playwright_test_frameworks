@@ -117,6 +117,16 @@ Agent 讀取 `sut-map.md` 後，輸出「**架構選型建議**」與「**待審
 | 團隊有非技術 PM / BA 需要直接閱讀或簽核驗收規格 | 導入 `04-bdd-pytest` | Gherkin `.feature`＋Step Definitions（底層仍複用 POM） |
 | CI 變慢、平行測試資料互撞、或需驗證後端 5xx／視覺跑版 | 升級至 `05-enterprise-multilayer` | API 層、Route Mock 層、Visual 層、`pydantic-settings`、`Faker` 工廠 |
 
+### 實戰策略回饋紀錄（隨 `01`～`05` 逐階補齊）
+
+- **Phase 1（`01-feature-based` / TodoMVC）實戰回饋**：
+  - 外部連結不跨站導航擋 PR，改驗元素可見性與 `href` 屬性並歸入 Gate 3（`p2` / `regression`）。
+  - 嚴禁將 `expect(...)` 放進 `if` 條件判斷；透過 `--strict-markers` 與四層閘門分離確保快篩 < 15 秒。
+- **Phase 2（`02-classic-pom` / SauceDemo）實戰回饋**：
+  - **認證隔離雙軌設計**：以 Session 級 `storage_state`（`.auth/standard_user.json`）加速所有業務測試（`authenticated_page`），同時保留乾淨未登入的 `login_page` 供正反向認證測試使用，避免登入 Cookie 污染登入測試。
+  - **自訂 Test ID 屬性全域對齊**：若 SUT 使用 `data-test`（而非預設 `data-testid`），在 `conftest.py` 以 `playwright.selectors.set_test_id_attribute("data-test")` 一次對齊，保持所有 Page Object 定位器一致簡潔。
+  - **靜態託管 SPA 深層路由 404 Fallback**：靜態託管 SPA 直接存取深層路徑（如 `/inventory.html`）時，伺服器可能先回傳 HTTP `404` 外殼再由前端 Router 接管；`BasePage.navigate()` 應提供 `check_http_ok=False` 選項並立即搭配核心 DOM Web-First Assertions（`expect_loaded()`）驗證，且 `conftest.py` 健康檢查應鎖定同源 `>= 500` 而非 `404`。
+
 ---
 
 ## 4. 漸進式演進節奏與 Phase 8 完整 CUJ（Start → End）藍圖
