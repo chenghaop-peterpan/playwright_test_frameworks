@@ -1,0 +1,29 @@
+# Version control & CI
+.git/
+.github/
+.vscode/
+.idea/
+
+# Python virtual environments & caches
+**/.venv/
+**/venv/
+**/__pycache__/
+**/*.py[cod]
+**/.pytest_cache/
+**/.coverage
+
+# Runtime test artifacts & auth secrets
+**/test-results/
+**/.auth/
+**/storage_state.json
+**/playwright-report/
+**/blob-report/
+
+# Local environment secrets (keep non-secret templates & dev config)
+**/.env
+!**/.env.example
+!05-enterprise-multilayer/config/.env.dev
+
+# OS metadata
+.DS_Store
+Thumbs.db
