@@ -1,0 +1,42 @@
+[project]
+name = "playwright-04-bdd-pytest"
+version = "0.1.0"
+description = "Behavior-Driven Development (pytest-bdd + Gherkin) Playwright suite with underlying POM targeting SauceDemo"
+requires-python = ">=3.11"
+dependencies = [
+    "pytest>=8.3.0",
+    "pytest-bdd>=8.1.0",
+    "pytest-playwright>=0.6.2",
+]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["step_defs"]
+bdd_features_base_dir = "features"
+addopts = [
+    "--base-url=https://www.saucedemo.com",
+    "--screenshot=only-on-failure",
+    "--full-page-screenshot",
+    "--tracing=retain-on-failure",
+    "--video=retain-on-failure",
+    "--output=test-results",
+    "-v",
+    "--tb=short",
+    "-ra",
+    "--durations=5",
+    "--strict-markers",
+    "--strict-config",
+]
+markers = [
+    "smoke: Fast sanity gate verifying SauceDemo login and catalog availability",
+    "regression: Full functional and edge-case BDD scenario coverage",
+    "p0: Release-blocking critical business scenarios",
+    "p1: High-priority feature and negative scenarios",
+    "p2: Edge cases and minor validations",
+    "auth: Authentication BDD scenarios",
+    "cart: Shopping cart and checkout BDD scenarios",
+    "slow: Long-running scenarios excluded from fast PR runs",
+]
+log_level = "INFO"
+log_format = "%(asctime)s [%(levelname)8s] %(name)s:%(filename)s:%(lineno)d - %(message)s"
+log_date_format = "%H:%M:%S"
