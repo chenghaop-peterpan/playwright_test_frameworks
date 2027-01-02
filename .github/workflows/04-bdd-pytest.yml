@@ -1,0 +1,74 @@
+name: 04 - BDD (pytest-bdd + SauceDemo)
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "04-bdd-pytest/**"
+      - ".github/workflows/04-bdd-pytest.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "04-bdd-pytest/**"
+      - ".github/workflows/04-bdd-pytest.yml"
+  workflow_dispatch:
+    inputs:
+      marker:
+        description: "Pytest marker / Gherkin tag to run (select 'all' to run the full suite)"
+        required: false
+        default: "all"
+        type: choice
+        options:
+          - all
+          - smoke
+          - auth
+          - cart
+          - p0
+          - p1
+          - regression
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Playwright BDD Tests (Chromium)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: 04-bdd-pytest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install uv and cache dependencies
+        uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+          cache-dependency-glob: "04-bdd-pytest/uv.lock"
+
+      - name: Sync isolated Python environment
+        run: uv sync --frozen
+
+      - name: Install Playwright Chromium and OS dependencies
+        run: uv run playwright install --with-deps chromium
+
+      - name: Run Playwright BDD test suite
+        run: |
+          if [ "${{ inputs.marker }}" != "" ] && [ "${{ inputs.marker }}" != "all" ]; then
+            uv run pytest -m "${{ inputs.marker }}"
+          else
+            uv run pytest
+          fi
+
+      - name: Upload failure artifacts (screenshots, videos, traces)
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: 04-bdd-pytest-test-results
+          path: 04-bdd-pytest/test-results/
+          if-no-files-found: ignore
+          retention-days: 7

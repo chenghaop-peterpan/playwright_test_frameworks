@@ -130,6 +130,10 @@ Agent 讀取 `sut-map.md` 後，輸出「**架構選型建議**」與「**待審
   - **`pytest_plugins` + 零跨 Slice 耦合**：根目錄 `conftest.py` 僅以 `pytest_plugins` 載入 `shared.fixtures.auth_fixtures`；各業務切片（`auth`、`pim`、`leave`）彼此完全零匯入，驗證了「人類管 `shared/`、多個 Agent 並行開發不同 Slice」的可行性。
   - **共享公開資料庫抗污染**：面對全球共享 Demo 或共用 Staging DB，嚴禁寫死特定紀錄名稱；改為動態讀取首列現有 ID 再精準查詢，且負面測試資料必須符合欄位格式／長度限制（例如 OrangeHRM `Employee Id` 上限 10 字元，超長會誤觸 `422` 而非 `No Records Found`）。
   - **慢速 SPA 導航與 Strict Mode 防呆**：對載入較慢的遠端 SPA 改用 `wait_until="domcontentloaded"` 搭配較寬鬆的 `expect(..., timeout=15_000)`；面對部分匹配標題（如 `Leave` vs. `Leave List`）一律明確加上 `exact=True`。
+- **Phase 4（`04-bdd-pytest` / SauceDemo BDD）實戰回饋**：
+  - **BDD 導入取捨明確化**：與 `02-classic-pom` 同站對比驗證——BDD 的價值在跨職能活文件（PM / BA 直接審閱 `.feature`）；若團隊無非技術讀者，多維護一層 `step_defs/` 膠水碼會增加成本，應優先選用 `02` 或 `03`。
+  - **Gherkin Tag 與 `--strict-markers` 整合**：`.feature` 內標記的 `@smoke`、`@p0`、`@p1` 會直接轉為 Pytest Markers 並受 `--strict-markers` 檢查，讓 BDD 套件也能無縫接軌三層執行閘門。
+  - **薄層 Step Definitions + `pytest_bdd_step_error` Hook**：嚴格禁止在 Step Definitions 塞入裸定位器，並於 `conftest.py` 掛上 `pytest_bdd_step_error` 印出 `Feature / Scenario / Step` 脈絡以加速除錯。
 
 ---
 

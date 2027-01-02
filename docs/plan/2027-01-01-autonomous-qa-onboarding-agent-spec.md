@@ -166,8 +166,8 @@ qa-onboarding-agent/
 - [ ] **Phase 2 ~ 5（👉 當前主線：完善 `01`～`05` 框架並同步迭代補齊 Test Strategy）**：
   - [x] `02-classic-pom`（SauceDemo）→ 已補齊 POM / `storage_state` / SPA 404 Fallback 策略並校準 `tier2_pom_auth.py`
   - [x] `03-vertical-slice`（OrangeHRM）→ 已完成多模組垂直切片實戰並補齊策略回饋
-  - [ ] `04-bdd-pytest`（SauceDemo BDD）→ 👉 Next Up：補齊跨職能 BDD 取捨策略
-  - [ ] `05-enterprise-multilayer`（Practice Software Testing）→ 定稿完整測試金字塔策略並建立 `05` 黃金範本
+  - [x] `04-bdd-pytest`（SauceDemo BDD）→ 已完成 Gherkin BDD + POM 實戰並補齊跨職能取捨策略
+  - [ ] `05-enterprise-multilayer`（Practice Software Testing）→ 👉 Next Up：定稿完整測試金字塔策略並建立 `05` 黃金範本
 - [ ] **Phase 6 ~ 7（容器化與跨平台驗證）**：完成 Docker 隔離執行與 Linux 視覺回歸基準驗證
 - [ ] **Phase 8（補上完整 CUJ：`Start → End` 自動化導入引擎）**：
   - [ ] 實作 `tools/explorer.py`（Stage 0–1 探勘）與 `tools/router.py`（Stage 2a 路由，直接支援完整 `01`～`05` 模板）

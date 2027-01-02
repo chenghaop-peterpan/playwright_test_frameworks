@@ -44,7 +44,7 @@ flowchart LR
 | `01` | **Feature-Based**<br/>([01-feature-based](./01-feature-based/)) | [Playwright TodoMVC](https://demo.playwright.dev/todomvc) | 依功能分類測試、外部 JSON 測試資料、`sut-map.md` 探勘範本、零過度設計 | `pytest`, `pytest-playwright` | 小型專案、POC 驗證、快速 Smoke Test、單人維護 | ✅ Completed |
 | `02` | **Classic POM + Fixtures**<br/>([02-classic-pom](./02-classic-pom/)) | [SauceDemo](https://www.saucedemo.com) | 標準 Page Object Model、可重用 UI Component、`conftest.py` 注入、`storage_state` 登入態復用 | `pytest`, `pytest-playwright` | 中型電商/SaaS 專案、多頁面共用元件、需加速登入流程 | ✅ Completed |
 | `03` | **Vertical Slice / DDD**<br/>([03-vertical-slice](./03-vertical-slice/)) | [OrangeHRM Demo](https://opensource-demo.orangehrmlive.com) | 依業務領域（Auth / PIM / Leave）高內聚封裝 Page、Test 與 Data，透過 `pytest_plugins` 載入共用 Fixture | `pytest`, `pytest-playwright` | 多團隊協作、小團隊＋多 Agent 並行、大型模組化後台系統（ERP / HRM / CRM） | ✅ Completed |
-| `04` | **BDD (pytest-bdd)**<br/>([04-bdd-pytest](./04-bdd-pytest/)) | [SauceDemo](https://www.saucedemo.com) | Gherkin `.feature` 活文件（Living Documentation）、Step Definitions 與底層 POM 分離 | `pytest`, `pytest-playwright`, `pytest-bdd` | 需與 PM / QA / 非技術利害關係人對齊驗收標準（ATDD / BDD） | 🚧 Planned |
+| `04` | **BDD (pytest-bdd)**<br/>([04-bdd-pytest](./04-bdd-pytest/)) | [SauceDemo](https://www.saucedemo.com) | Gherkin `.feature` 活文件（Living Documentation）、Step Definitions 與底層 POM 分離 | `pytest`, `pytest-playwright`, `pytest-bdd` | 需與 PM / QA / 非技術利害關係人對齊驗收標準（ATDD / BDD） | ✅ Completed |
 | `05` | **Enterprise Multi-Layer**<br/>([05-enterprise-multilayer](./05-enterprise-multilayer/)) | [Practice Software Testing](https://practicesoftwaretesting.com) & [REST API](https://api.practicesoftwaretesting.com) | 完整測試金字塔：API (`APIRequestContext`)、Mocked UI (`page.route`)、E2E、Visual Regression、多環境設定與 Faker 動態資料工廠 | `pytest`, `pytest-playwright`, `pydantic-settings`, `faker` | 企業級產品、高頻 CI/CD、需要前後端解耦測試與視覺回歸保護 | 🚧 Planned |
 
 ---
@@ -385,18 +385,18 @@ flowchart LR
 - [x] **#20** `add(.github/workflows) : add path-filtered CI workflow for 03-vertical-slice`
   - 檔案：`.github/workflows/03-vertical-slice.yml`
 
-### Phase 4: `04-bdd-pytest` — SauceDemo (pytest-bdd) 👉 **Next Up**
-- [ ] **#21** `add(04-bdd-pytest) : scaffold uv project with Gherkin feature files`
+### Phase 4: `04-bdd-pytest` — SauceDemo (pytest-bdd)
+- [x] **#21** `add(04-bdd-pytest) : scaffold uv project with Gherkin feature files`
   - 檔案：`pyproject.toml`, `uv.lock`, `.python-version`, `features/login.feature`, `features/shopping_cart.feature`
-- [ ] **#22** `add(04-bdd-pytest) : add underlying POM pages and shared pytest-bdd hooks`
+- [x] **#22** `add(04-bdd-pytest) : add underlying POM pages and shared pytest-bdd hooks`
   - 檔案：`pages/__init__.py`, `pages/login_page.py`, `pages/cart_page.py`, `conftest.py`
-- [ ] **#23** `add(04-bdd-pytest) : add login and shopping cart step definitions`
-  - 檔案：`step_defs/test_login_steps.py`, `step_defs/test_cart_steps.py`
-  - 驗證：`uv sync && uv run pytest` 全數通過；同步補齊 `docs/test-strategy-and-ai-workflow.md`（BDD 導入取捨與跨職能協作策略）
-- [ ] **#24** `add(.github/workflows) : add path-filtered CI workflow for 04-bdd-pytest`
+- [x] **#23** `add(04-bdd-pytest) : add login and shopping cart step definitions`
+  - 檔案：`step_defs/test_login_steps.py`, `step_defs/test_cart_steps.py`, `README.md`
+  - 驗證：`uv run --directory 04-bdd-pytest pytest` 全數通過（6 passed）；同步補齊 `docs/test-strategy-and-ai-workflow.md`（BDD 導入取捨、Gherkin Tag 整合與薄層 Step Definitions 策略）
+- [x] **#24** `add(.github/workflows) : add path-filtered CI workflow for 04-bdd-pytest`
   - 檔案：`.github/workflows/04-bdd-pytest.yml`
 
-### Phase 5: `05-enterprise-multilayer` — Practice Software Testing
+### Phase 5: `05-enterprise-multilayer` — Practice Software Testing 👉 **Next Up**
 - [ ] **#25** `add(05-enterprise-multilayer) : scaffold uv project with pydantic-settings and Faker data factory`
   - 檔案：`pyproject.toml`, `uv.lock`, `.python-version`, `sut-map.md`, `config/settings.py`, `config/.env.example`, `config/.env.dev`, `test_data/user_factory.py`
 - [ ] **#26** `add(05-enterprise-multilayer) : add core API clients, page objects, and layered fixtures`
