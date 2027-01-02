@@ -33,6 +33,9 @@ markers = [
     "p1: High-priority functional flows",
     "p2: Secondary or degraded checks",
 ]
+filterwarnings = [
+    "ignore:Session-scoped fixtures defined as instance methods are deprecated:pytest.PytestRemovedIn10Warning",
+]
 log_level = "INFO"
 log_format = "%(asctime)s [%(levelname)8s] %(name)s:%(filename)s:%(lineno)d - %(message)s"
 log_date_format = "%H:%M:%S"

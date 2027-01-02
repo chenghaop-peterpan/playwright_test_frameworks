@@ -35,6 +35,9 @@ markers = [
     "checkout: Inventory, cart, and checkout E2E tests",
     "slow: Long-running tests excluded from fast PR runs",
 ]
+filterwarnings = [
+    "ignore:Session-scoped fixtures defined as instance methods are deprecated:pytest.PytestRemovedIn10Warning",
+]
 log_level = "INFO"
 log_format = "%(asctime)s [%(levelname)8s] %(name)s:%(filename)s:%(lineno)d - %(message)s"
 log_date_format = "%H:%M:%S"
