@@ -60,13 +60,11 @@ jobs:
 
       - name: Run Playwright multi-layer test suite
         run: |
-          if [ "${{ inputs.marker }}" = "all" ]; then
-            uv run pytest
-          elif [ "${{ inputs.marker }}" != "" ] && [ "${{ inputs.marker }}" != "default" ]; then
+          if [ "${{ inputs.marker }}" != "" ] && [ "${{ inputs.marker }}" != "all" ] && [ "${{ inputs.marker }}" != "default" ]; then
             uv run pytest -m "${{ inputs.marker }}"
           else
-            # Linux Docker visual regression baselines are finalized in Phase 6 (#32).
-            uv run pytest -m "not visual"
+            # Linux visual regression baseline is verified in Phase 6 (#32).
+            uv run pytest
           fi
 
       - name: Upload failure artifacts (screenshots, videos, traces, visual diffs)
