@@ -1,3 +1,6 @@
+> [!NOTE]
+> **已封存（Archived）**：本文件為專案初期（2027-01-01）架構規劃會議紀錄與早期 3-Skill 藍圖草稿。所有落地步驟（Step 1 ~ Step 9）均已完成，且 3-Skill 構想已整合實作為 [`qa-onboarding-agent/`](../../qa-onboarding-agent/)。現行工作流請參閱 [`docs/test-strategy-and-ai-workflow.md`](../test-strategy-and-ai-workflow.md)。
+
 # 會議決策紀錄：AI QA 0 → 1 快速部署引擎與測試策略規劃
 
 - **日期**：2027-01-01
@@ -51,9 +54,9 @@ flowchart TD
 
 ---
 
-## 2. 未來 3 顆可組裝 Agent Skills 規劃
+## 2. 早期 3 顆可組裝 Agent Skills 規劃（已被 `qa-onboarding-agent/` 取代）
 
-本 Monorepo（`01`～`05`）將轉型為這套 0 → 1 引擎背後的**架構模板庫與實戰考場**，未來封裝為 3 顆職責單一的 Skill：
+早期構想將引擎拆分為 3 顆獨立 Skill（後續於 Phase 8 實作時改以輕量 Python CLI `tools/explorer.py`、`tools/router.py` 搭配單一端對端 Skill `skills/qa-onboarding/SKILL.md` 落地）：
 
 | Skill 名稱 | 定位 | 輸入 | 標準產出 |
 | :--- | :--- | :--- | :--- |
@@ -63,9 +66,9 @@ flowchart TD
 
 ---
 
-## 3. 分階段落地行動清單
+## 3. 分階段落地行動清單（歷史紀錄 — 全數完成）
 
-- [x] **Step 1**：產出本會議決策紀錄（`docs/plan/2027-01-01-ai-qa-0-to-1-bootstrap-plan.md`）
+- [x] **Step 1**：產出本會議決策紀錄
 - [x] **Step 2**：撰寫跨專案測試策略與 0→1 AI 工作流指南（[`docs/test-strategy-and-ai-workflow.md`](../test-strategy-and-ai-workflow.md)）
 - [x] **Step 3**：建立根目錄 AI Agent 硬性執行護欄（[`AGENTS.md`](../../AGENTS.md)）
 - [x] **Step 4**：升級根目錄 [`README.md`](../../README.md) 整合 0→1 引擎大架構與 Phase 8 Skill 化 Roadmap

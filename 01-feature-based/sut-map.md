@@ -1,6 +1,6 @@
 # SUT Discovery Map — Playwright TodoMVC (`01-feature-based`)
 
-> 本文件為「AI QA 0 → 1 快速部署管線」Phase B（安全走迷宮探勘）之**標準輸出範本**，供 Phase C 策略選型與未來 `sut-explorer` Skill 作為輸出 Schema 基準。
+> 本文件為「AI QA 0 → 1 快速部署管線」Phase B（安全走迷宮探勘）之**標準輸出範本**，供 Phase C 策略選型與 `qa-onboarding-agent`（`tools/explorer.py`）作為輸出 Schema 基準。
 
 ---
 

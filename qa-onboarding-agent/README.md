@@ -6,7 +6,7 @@
 
 ## 專案定位與核心設計
 
-本子專案為 **Playwright (Python / Pytest) 0 → 1 自動化測試快速導入引擎**，完整規格與開源差異化比較見 [`docs/plan/2027-01-01-autonomous-qa-onboarding-agent-spec.md`](../docs/plan/2027-01-01-autonomous-qa-onboarding-agent-spec.md)：
+本子專案為 **Playwright (Python / Pytest) 0 → 1 自動化測試快速導入引擎**，完整規格與開源差異化比較見 [`docs/specs/qa-onboarding-agent-spec.md`](../docs/specs/qa-onboarding-agent-spec.md)：
 
 - **Build-Time AI（0 Runtime Token）**：AI 只在 0 → 1 導入與失敗修復時介入，最終交付確定性、零執行期 Token 成本的標準 Pytest 套件。
 - **Stage 0–1 Hybrid 探勘（`tools/explorer.py`）**：使用 Playwright 1.66+ 官方 `locator("body").aria_snapshot()`、有界同源 BFS（`max_depth=2`）、動態數字／UUID／ULID 路徑去重、破壞性連結過濾與 80/20 CAPTCHA／登入牆停損，輸出 `discovery_report.md` + `discovery_signals.json`。

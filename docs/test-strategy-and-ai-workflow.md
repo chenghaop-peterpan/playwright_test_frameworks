@@ -138,22 +138,21 @@ Agent 讀取 `sut-map.md` 後，輸出「**架構選型建議**」與「**待審
   - **跨 Origin `page.route()` 必帶 CORS 標頭**：前後端分屬不同子網域（`practicesoftwaretesting.com` vs. `api.practicesoftwaretesting.com`）時，Mock 回應須明確帶入 `access-control-allow-origin: *`，否則瀏覽器會因 CORS 攔截假資料。
   - **智慧健康監聽區分「真 5xx」與「刻意 Mock 500」**：在 `conftest` / Fixture 依據 `@pytest.mark.ui` 判斷是否為刻意注入 `500` 的容錯測試——對非預期 `5xx` 嚴格失敗，對 Mock 500 測試則改為專注把關「零未捕獲 JS `pageerror`」。
   - **API 真值驅動精簡 E2E + `Faker` 無碰撞工廠**：E2E 不再寫死商品名稱與價格，先由 `APIRequestContext` 取即時真值再驗證 UI 詳情一致性；並以 `pydantic-settings` 管控多環境參數。
-  - **視覺回歸基準圖穩定化**：鎖定 Viewport（`1280x720`）、停用動畫（`animations="disabled"`）、Mock 背景商品防版面高度漂移，並保留 `--update-snapshots` 機制留待 Phase 6 Docker Linux 環境統一基準。
+  - **視覺回歸基準圖穩定化**：鎖定 Viewport（`1280x720`）、停用動畫（`animations="disabled"`）、Mock 背景商品防版面高度漂移，並透過 `--update-snapshots` 於 Docker Linux 容器內統一產生與比對基準圖。
 
 ---
 
-## 4. 漸進式演進節奏與 Phase 8 完整 CUJ（Start → End）藍圖
+## 4. 實戰落地工具鏈：`qa-onboarding-agent/`（Start → End CUJ）
 
-本測試策略文件採取**「實戰驅動、逐階補齊」**的演進方式：
-1. **先完善 `01`～`05` 測試框架（Phase 1～5）**：每完成一個子專案框架，就將該階段驗證過的實戰策略（例如 `02` 的 `storage_state`、`03` 的多 Agent 分權、`04` 的 BDD 取捨、`05` 的 API／Mock／Visual 金字塔）同步回饋補齊至本文件與 `AGENTS.md`。
-2. **完成容器化驗證（Phase 6～7）**：確保跨平台與 CI 執行一致。
-3. **最後串接完整 CUJ：`Start → End`（Phase 8，`qa-onboarding-agent/`）**：待 5 套黃金範本與策略全數定稿後，一次打通從 **Start（輸入 Target URL）→ Stage 0–1 探勘 → Stage 2 策略選型＋HITL → Stage 3 範本生成 → Stage 4 自癒驗證 → End（交付 CI-Ready 套件）** 的端對端流程，並以本 Monorepo 的 4 個示範網站（TodoMVC、SauceDemo、OrangeHRM、Practice Software Testing）作為跨站驗證考場：
+上述四階段管線與 `01`～`05` 實戰策略已整合實作於 [`qa-onboarding-agent/`](../qa-onboarding-agent/)（詳細架構規格請見 [`docs/specs/qa-onboarding-agent-spec.md`](./specs/qa-onboarding-agent-spec.md)），完整打通 **Start（Target URL）→ Stage 0–1 探勘 → Stage 2 策略選型＋HITL → Stage 3 範本生成 → Stage 4 自癒驗證 → End（CI-Ready 交付）**：
 
-| Skill | 職責 | 輸入契約 | 輸出契約 |
+| 實作元件 | 對應職責 | 輸入契約 | 輸出契約 |
 | :--- | :--- | :--- | :--- |
-| **`sut-explorer`** | 依探勘劇本安全走迷宮並記錄真實 DOM/API | `target_url`, `profile`, `credentials?`, `max_pages` | `<project>/sut-map.md` |
-| **`test-strategy-planner`** | 讀取 `sut-map.md` 產出選型與測試矩陣（含 Human Gate） | `sut-map.md`, `team_mode` (`solo` \| `small-team-agents`) | `architecture_choice`, `test-matrix.md` |
-| **`playwright-bootstrapper`** | 依核准矩陣套用模板、批次產測並跑通 Self-Verify | `test-matrix.md`, `blueprint` (`01`~`05`) | 可執行獨立 `uv` 專案＋CI＋全綠 `pytest` 測試套件 |
+| **`tools/explorer.py`** | 依探勘劇本執行 `aria_snapshot()` 安全走迷宮、動態路由去重與驗證牆停損 | `--url`, `--profile`, `--storage-state?`, `--max-depth`, `--max-pages` | `discovery_report.md`, `discovery_signals.json` |
+| **`tools/router.py`** | 讀取 `discovery_signals.json` 與 YAML 規則，確定性輸出策略 Profile、`01`～`05` 範本與各階段模型分級 | `--signals`, `--provider` | `routing_decision.md` |
+| **`skills/qa-onboarding/SKILL.md`** | 編排 Stage 0 → 4 完整 Agent SOP（含 HITL 審閱、範本產碼與最多 3 次防作弊自癒） | 探勘與路由產物＋核准之 `test_plan.md` | CI-Ready `test_smoke.py` / `test_essential.py` 與 `onboarding_summary.md` |
+
+> 註：初期構想的「3 顆獨立 Skill 藍圖草稿」已整合為上述 CLI + Skill 工具鏈，歷史規劃紀錄留存於 [`docs/deprecate/2027-01-01-ai-qa-0-to-1-bootstrap-plan.md`](./deprecate/2027-01-01-ai-qa-0-to-1-bootstrap-plan.md)。
 
 ---
 

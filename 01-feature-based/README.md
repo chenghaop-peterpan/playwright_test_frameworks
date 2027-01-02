@@ -71,7 +71,7 @@
 | ✅ | `tests/todo/test_filter_complete.py` | `todo`, `p1`, `regression` | `test_todos_persist_after_page_reload` | 新增 3 筆並完成第 1 筆 -> 執行 `page.reload()` -> 驗證清單文字、完成樣式/勾選狀態與 `2 items left` 皆完整保留 | Gate 2：SPA `localStorage` 資料持久化 |
 | ✅ | `tests/test_open_todomvc.py` | `p2`, `regression` | `test_open_todomvc_link_has_expected_href` | 開啟首頁 -> 驗證 `"real TodoMVC app."` 外連可見且 `href` 為 `https://todomvc.com/`（不跨站導航避免第三方站台抖動） | Gate 3：外部連結屬性驗證 |
 
-> **圖例**：`✅` 已實作並通過驗證 ｜ `📝` 待實作項目
+> **圖例**：`✅` 已實作並通過驗證（全部 8 支測試已完成）
 
 ---
 
@@ -194,5 +194,5 @@ uv run playwright show-trace test-results/<failed-test-folder>/trace.zip
 
 ## 下一步演進（Next Step）
 
-當你寫完這 7 個測試、親身感受到兩個測試檔重複維護 `_add_todos()` 與定位器的痛點後，就可以進入下一個架構階段：
+當你寫完這 8 個測試、親身感受到兩個測試檔重複維護 `_add_todos()` 與定位器的痛點後，就可以進入下一個架構階段：
 👉 **[`02-classic-pom/`](../02-classic-pom/)** — 引入 Page Object Model、共用 UI Component（`navbar.py`）、`conftest.py` Fixture 注入，以及 `storage_state` 登入態復用！

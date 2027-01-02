@@ -19,21 +19,21 @@ flowchart LR
     PC --> PD["Phase D：一鍵佈署＋批次產測 (1~2h)<br/>依 AGENTS.md 寫碼＋自跑 pytest 至全綠"]
 ```
 
-### 規劃中的 3 顆可組裝 Agent Skills（Phase 8 Blueprint）
+### 已落地核心元件（`qa-onboarding-agent/`）
 
-| Skill 名稱 | 定位 | 標準輸入 | 標準產出 |
+| 元件 | 定位 | 標準輸入 | 標準產出 |
 | :--- | :--- | :--- | :--- |
-| **`sut-explorer`** | 安全走迷宮探勘器 | SUT URL（＋選填帳號／Repo 路徑） | `sut-map.md`（頁面路由、已驗證 Locator、API 與風險點） |
-| **`test-strategy-planner`** | 策略與架構決策器 | `sut-map.md`＋團隊規模（Solo / 小團隊+Agent） | 推薦架構模板（`01`/`02`/`03`/`05`）與待審 `test-matrix` |
-| **`playwright-bootstrapper`** | 0 → 1 佈署與批次產測器 | 核准後的 `test-matrix`＋選定架構模板 | 獨立 `uv` 專案骨架、CI Workflow 與全綠 `pytest` 測試套件 |
+| **`tools/explorer.py`** | Stage 0–1 安全走迷宮探勘 CLI（`aria_snapshot` + 有界 BFS + 驗證牆停損） | SUT URL（＋選填 `storage_state.json`） | `discovery_report.md`、`discovery_signals.json` |
+| **`tools/router.py`** | Stage 2a 確定性策略與模型路由引擎（讀取 YAML 規則） | `discovery_signals.json`＋Provider 選擇 | `routing_decision.md`（推薦 `01`～`05` 模板＋各階段模型分級） |
+| **`skills/qa-onboarding/SKILL.md`** | Start → End CUJ Agent Skill SOP（含 HITL 與防作弊自癒） | 探勘結果與策略路由決策 | 獨立 `uv` 專案測試套件（`test_smoke.py` / `test_essential.py`）與 `onboarding_summary.md` |
 
-> 👉 完整測試策略規格、工作流、AI 護欄與規劃紀錄，請參閱（採單一真理來源 SSOT 分工）：
+> 👉 完整測試策略規格、工作流、AI 護欄與現行文件分工（採單一真理來源 SSOT）：
 > - [**docs/specs/test-strategy-spec.md**](./docs/specs/test-strategy-spec.md)（**SSOT 正式測試策略規格書**：測試範圍契約、測試類型矩陣、Entry/Exit Criteria、資料策略與 Flaky SLA）
-> - [**docs/test-strategy-and-ai-workflow.md**](./docs/test-strategy-and-ai-workflow.md)（0 → 1 工作流標準與小團隊＋Agent 協作治理）
+> - [**docs/specs/qa-onboarding-agent-spec.md**](./docs/specs/qa-onboarding-agent-spec.md)（**Autonomous QA Onboarding Agent 現行規格書**：開源生態差異化定位、80/20 邊界與 Stage 0 → 4 架構）
+> - [**docs/test-strategy-and-ai-workflow.md**](./docs/test-strategy-and-ai-workflow.md)（0 → 1 工作流標準、Phase 1～5 實戰策略回饋與小團隊＋Agent 協作治理）
 > - [**AGENTS.md**](./AGENTS.md)（給 AI Agent 員工的硬性執行護欄）
-> - [**qa-onboarding-agent/**](./qa-onboarding-agent/)（Autonomous QA Onboarding Agent 規格與雙模式 YAML 路由骨架）
-> - [**docs/plan/2027-01-01-autonomous-qa-onboarding-agent-spec.md**](./docs/plan/2027-01-01-autonomous-qa-onboarding-agent-spec.md)（Autonomous QA Onboarding Agent 規格書與開源生態差異化定位）
-> - [**docs/plan/2027-01-01-ai-qa-0-to-1-bootstrap-plan.md**](./docs/plan/2027-01-01-ai-qa-0-to-1-bootstrap-plan.md)（架構規劃會議決策紀錄）
+> - [**qa-onboarding-agent/**](./qa-onboarding-agent/)（Autonomous QA Onboarding Agent 工具鏈、YAML 路由、實站 Benchmark 與測試環境）
+> - [**docs/deprecate/**](./docs/deprecate/)（已封存之歷史規劃紀錄、早期 3-Skill 藍圖草稿與已完成開發清單）
 
 ---
 
@@ -115,9 +115,10 @@ playwright-architecture-patterns/
 ├── .github/
 │   └── workflows/               # 每個子專案獨立 CI workflow（使用 paths: 過濾觸發）
 ├── docs/
-│   ├── plan/                    # 架構演進與系統規劃會議決策紀錄
 │   ├── specs/
-│   │   └── test-strategy-spec.md        # SSOT 正式測試策略規格書（範圍、矩陣、Entry/Exit、Flaky SLA）
+│   │   ├── test-strategy-spec.md        # SSOT 正式測試策略規格書（範圍、矩陣、Entry/Exit、Flaky SLA）
+│   │   └── qa-onboarding-agent-spec.md  # Autonomous QA Onboarding Agent 現行架構規格與開源差異化定位
+│   ├── deprecate/                       # 已封存之歷史規劃紀錄、早期草稿與已完成開發清單
 │   ├── logging-best-practices.md        # 跨專案日誌與可觀測性指南
 │   └── test-strategy-and-ai-workflow.md # 測試策略與 AI QA 0 → 1 快速部署工作流
 ├── 01-feature-based/            # 極簡功能導向結構 + sut-map.md 範本 (TodoMVC)
@@ -125,10 +126,10 @@ playwright-architecture-patterns/
 ├── 03-vertical-slice/           # 領域驅動垂直切片結構，小團隊 + Agent 並行王牌 (OrangeHRM)
 ├── 04-bdd-pytest/               # Gherkin BDD + POM (SauceDemo)
 ├── 05-enterprise-multilayer/    # 企業級多層測試平台 (Practice Software Testing)
-├── qa-onboarding-agent/         # Autonomous QA Onboarding Agent POC（0→1 探勘、路由、黃金範本與 Skill）
+├── qa-onboarding-agent/         # Autonomous QA Onboarding Agent（0→1 探勘 CLI、YAML 路由與 Skill）
 ├── AGENTS.md                    # 給 AI Agent 員工的硬性執行護欄
 ├── Dockerfile                   # 參數化 Playwright + uv 隔離映像（依 ARG PROJECT_DIR 建置）
-├── docker-compose.yml           # 01 ~ 05 獨立容器服務（含 ipc: host / shm_size / Volume 掛載）
+├── docker-compose.yml           # 01 ~ 05 與 qa-onboarding-agent 獨立容器服務（含 ipc: host / shm_size / Volume 掛載）
 ├── .dockerignore
 ├── .gitignore
 └── README.md
@@ -147,9 +148,8 @@ playwright-architecture-patterns/
 3. **語言規範**：
    - 程式碼、識別字、日誌與錯誤訊息統一使用 **英文**。
    - 專案說明文件（`README.md`）統一使用 **繁體中文**。
-4. **漸進式驗證流程**：
-   - 嚴格依照 `Root -> 01 -> 02 -> 03 -> 04 -> 05` 順序逐一建置。
-   - 每個子專案皆須執行 `uv sync` 與 `uv run pytest` 驗證全數通過，再推進至下一個階段。
+4. **獨立驗證流程**：
+   - 各子專案（`01` ~ `05` 與 `qa-onboarding-agent`）皆獨立執行 `uv sync` 與 `uv run pytest` 驗證全數通過（含三層 Marker 閘門與各自獨立 CI Workflow）。
 
 ---
 
@@ -322,117 +322,11 @@ add(.github/workflows) : add path-filtered CI workflow for 01-feature-based
 
 ---
 
-## 分階段 Commit 開發計畫（Incremental Commit Roadmap）
+## 專案建置里程碑與歷史紀錄（All Phases Completed ✅）
 
-以下採 **「先完善 `01`～`05` 測試框架（過程中同步補齊 Test Strategy 與黃金範本）→ Docker 容器化 → 最後串接完整 CUJ（Start → End）自動化導入引擎」** 的三段實作順序，確保每一階策略皆來自真實踩坑經驗、且最後串接 CUJ 時 5 套黃金範本全部就緒：
+本 Monorepo 已全數完成 **Phase 0 ~ Phase 8（共 38 個開發里程碑）**，包含：
+- `01` ~ `05` 五套隔離 Playwright (Python) 架構範本與獨立 CI Workflows
+- Docker 容器化隔離執行環境（`Dockerfile`、`docker-compose.yml`、`.github/workflows/docker-verify.yml`）與 Linux 視覺回歸基準圖
+- `qa-onboarding-agent/` 完整 Start → End CUJ 工具鏈（`tools/explorer.py`、`tools/router.py`、`skills/qa-onboarding/SKILL.md`）與四大公開示範站實站基準驗證
 
-```mermaid
-flowchart LR
-    S1["1. 先完善 01 ~ 05 測試框架<br/>(Phase 1 ~ 5)<br/>每階同步補齊 Test Strategy"] --> S2["2. 容器化與總整理<br/>(Phase 6 ~ 7)<br/>確保跨平台一致執行"]
-    S2 --> S3["3. 串接完整 CUJ：Start → End<br/>(Phase 8：qa-onboarding-agent)<br/>Stage 0 → 1 → 2(HITL) → 3 → 4 端對端驗收"]
-```
-
-### Phase 0: Monorepo Root & Skeleton
-- [x] **#01** `docs(root) : initialize root README with architecture overview and commit roadmap`
-  - 檔案：`README.md`
-- [x] **#02** `add(root) : add root .gitignore for isolated python and playwright artifacts`
-  - 檔案：`.gitignore`
-- [x] **#03** `add(01-feature-based) : initialize folder with placeholder README`
-  - 檔案：`01-feature-based/README.md`
-- [x] **#04** `add(02-classic-pom) : initialize folder with placeholder README`
-  - 檔案：`02-classic-pom/README.md`
-- [x] **#05** `add(03-vertical-slice) : initialize folder with placeholder README`
-  - 檔案：`03-vertical-slice/README.md`
-- [x] **#06** `add(04-bdd-pytest) : initialize folder with placeholder README`
-  - 檔案：`04-bdd-pytest/README.md`
-- [x] **#07** `add(05-enterprise-multilayer) : initialize folder with placeholder README`
-  - 檔案：`05-enterprise-multilayer/README.md`
-- [x] **#08** `docs(root) : enrich root README with architecture decision guide and update Phase 0 status`
-  - 檔案：`README.md`
-- [x] **#09** `docs(root) : add Docker containerization strategy and roadmap checklist`
-  - 檔案：`README.md`
-
-### Phase 1: `01-feature-based` — Playwright TodoMVC（含 0 → 1 最小閉環驗證）
-- [x] **#10** `add(01-feature-based) : scaffold uv project config and TodoMVC test data`
-  - 檔案：`pyproject.toml`, `uv.lock`, `.python-version`, `pytest.ini`, `test_data/todos.json`
-- [x] **#11** `add(01-feature-based) : add smoke test and TodoMVC feature tests`
-  - 檔案：`tests/test_smoke.py`, `tests/test_open_todomvc.py`, `tests/todo/test_add_delete.py`, `tests/todo/test_filter_complete.py`, `sut-map.md`
-  - 驗證：`uv sync && uv run pytest` 全數通過（含 `smoke/p0`、`p1`、`p2`、`regression` 三層閘門驗證）
-- [x] **#12** `add(.github/workflows) : add path-filtered CI workflow for 01-feature-based`
-  - 檔案：`.github/workflows/01-feature-based.yml`
-
-### Phase 1.5: AI QA Governance & Onboarding Specs（Docs-First 奠基）
-- [x] **#12a** `docs(root) : add AI QA 0-to-1 test strategy, AGENTS guardrails, and architecture plan`
-  - 檔案：`AGENTS.md`, `docs/test-strategy-and-ai-workflow.md`, `docs/plan/2027-01-01-ai-qa-0-to-1-bootstrap-plan.md`, `README.md`
-- [x] **#12b** `docs(root) : add Autonomous QA Onboarding Agent spec with open-source comparison and roadmap sync`
-  - 檔案：`docs/plan/2027-01-01-autonomous-qa-onboarding-agent-spec.md`, `.gitignore`, `README.md`, `docs/plan/2027-01-01-ai-qa-0-to-1-bootstrap-plan.md`
-- [x] **#12c** `add(qa-onboarding-agent) : scaffold strategy spec, model/strategy YAML routing configs, and golden templates`
-  - 檔案：`qa-onboarding-agent/README.md`, `pyproject.toml`, `.python-version`, `specs/strategy_spec.md`, `specs/model_routing.yaml`, `specs/strategy_routing.yaml`, `specs/templates/*`
-
-### Phase 2: `02-classic-pom` — SauceDemo
-- [x] **#13** `add(02-classic-pom) : scaffold uv project with sut-map, base page, navbar component, and helpers`
-  - 檔案：`pyproject.toml`, `uv.lock`, `.python-version`, `sut-map.md`, `test_data/accounts.json`, `src/pages/base_page.py`, `src/components/navbar.py`, `src/utils/helpers.py`
-- [x] **#14** `add(02-classic-pom) : add SauceDemo page objects and storage_state auth fixtures`
-  - 檔案：`src/pages/login_page.py`, `src/pages/inventory_page.py`, `src/pages/cart_page.py`, `tests/conftest.py`
-- [x] **#15** `add(02-classic-pom) : add parametrized login and checkout E2E tests`
-  - 檔案：`tests/test_login.py`, `tests/test_checkout.py`, `README.md`
-  - 驗證：`uv sync && uv run pytest` 全數通過（9 passed）；同步補齊 `docs/test-strategy-and-ai-workflow.md`（登入態復用、SPA 404 Fallback 與 `data-test` 實戰策略）並校準 `tier2_pom_auth.py`
-- [x] **#16** `add(.github/workflows) : add path-filtered CI workflow for 02-classic-pom`
-  - 檔案：`.github/workflows/02-classic-pom.yml`
-
-### Phase 3: `03-vertical-slice` — OrangeHRM Demo
-- [x] **#17** `add(03-vertical-slice) : scaffold uv project with shared sidebar and auth fixtures`
-  - 檔案：`pyproject.toml`, `uv.lock`, `.python-version`, `sut-map.md`, `conftest.py`, `shared/components/sidebar.py`, `shared/fixtures/auth_fixtures.py`, `shared/utils/`
-- [x] **#18** `add(03-vertical-slice) : add auth domain slice (page, data, tests)`
-  - 檔案：`modules/auth/__init__.py`, `modules/auth/auth_page.py`, `modules/auth/auth_data.py`, `modules/auth/test_auth.py`
-- [x] **#19** `add(03-vertical-slice) : add pim and leave domain slices`
-  - 檔案：`modules/pim/*`, `modules/leave/*`, `README.md`
-  - 驗證：`uv run --directory 03-vertical-slice pytest` 全數通過（9 passed）；同步補齊 `docs/test-strategy-and-ai-workflow.md`（多模組垂直切片、共享 DB 抗污染與慢速 SPA 實戰策略）
-- [x] **#20** `add(.github/workflows) : add path-filtered CI workflow for 03-vertical-slice`
-  - 檔案：`.github/workflows/03-vertical-slice.yml`
-
-### Phase 4: `04-bdd-pytest` — SauceDemo (pytest-bdd)
-- [x] **#21** `add(04-bdd-pytest) : scaffold uv project with Gherkin feature files`
-  - 檔案：`pyproject.toml`, `uv.lock`, `.python-version`, `features/login.feature`, `features/shopping_cart.feature`
-- [x] **#22** `add(04-bdd-pytest) : add underlying POM pages and shared pytest-bdd hooks`
-  - 檔案：`pages/__init__.py`, `pages/login_page.py`, `pages/cart_page.py`, `conftest.py`
-- [x] **#23** `add(04-bdd-pytest) : add login and shopping cart step definitions`
-  - 檔案：`step_defs/test_login_steps.py`, `step_defs/test_cart_steps.py`, `README.md`
-  - 驗證：`uv run --directory 04-bdd-pytest pytest` 全數通過（6 passed）；同步補齊 `docs/test-strategy-and-ai-workflow.md`（BDD 導入取捨、Gherkin Tag 整合與薄層 Step Definitions 策略）
-- [x] **#24** `add(.github/workflows) : add path-filtered CI workflow for 04-bdd-pytest`
-  - 檔案：`.github/workflows/04-bdd-pytest.yml`
-
-### Phase 5: `05-enterprise-multilayer` — Practice Software Testing
-- [x] **#25** `add(05-enterprise-multilayer) : scaffold uv project with pydantic-settings and Faker data factory`
-  - 檔案：`pyproject.toml`, `uv.lock`, `.python-version`, `sut-map.md`, `config/settings.py`, `config/.env.example`, `config/.env.dev`, `test_data/user_factory.py`
-- [x] **#26** `add(05-enterprise-multilayer) : add core API clients, page objects, and layered fixtures`
-  - 檔案：`core/api_clients/*`, `core/pages/home_page.py`, `core/components/*`, `core/fixtures/*`, `core/utils/visual_diff.py`, `tests/conftest.py`
-- [x] **#27** `add(05-enterprise-multilayer) : add headless API tests and route-mocked UI tests`
-  - 檔案：`tests/api/*`, `tests/ui/*`
-- [x] **#28** `add(05-enterprise-multilayer) : add E2E happy path and visual regression tests`
-  - 檔案：`tests/e2e/*`, `tests/visual/*`, `README.md`
-  - 驗證：`uv run --directory 05-enterprise-multilayer pytest` 全數通過（9 passed）；同步定稿 `docs/test-strategy-and-ai-workflow.md`（完整測試金字塔實戰策略）
-- [x] **#29** `add(.github/workflows) : add path-filtered CI workflow for 05-enterprise-multilayer`
-  - 檔案：`.github/workflows/05-enterprise-multilayer.yml`
-
-### Phase 6: Docker Containerization（容器化部署與跨平台一致性）
-- [x] **#30** `add(root) : add .dockerignore and parameterized Playwright + uv Dockerfile`
-  - 檔案：`.dockerignore`, `Dockerfile`（基於 `mcr.microsoft.com/playwright/python:v1.66.1-noble` + `uv sync --frozen`，依 `ARG PROJECT_DIR` 獨立建置）
-- [x] **#31** `add(root) : add docker-compose.yml with isolated services for 01 to 05`
-  - 檔案：`docker-compose.yml`（含 `ipc: host`、`shm_size: "2gb"`、`init: true` 與 `test-results/` Volume 掛載）
-  - 驗證：`docker compose run --rm <service>` 已實測通過（`01`、`02`、`03`、`04`、`05`）
-- [x] **#32** `add(05-enterprise-multilayer) : verify Linux Docker visual regression baselines`
-  - 檔案：`05-enterprise-multilayer/tests/visual/baselines/storefront_header.png`（於 Linux 容器內產生並跑通全套 9 passed in 16.60s）
-- [x] **#33** `add(.github/workflows) : add Dockerized Playwright execution CI check`
-  - 檔案：`.github/workflows/docker-verify.yml`（驗證 Docker Image 建置與容器內測試）
-
-### Phase 7: Final Polish
-- [x] **#34** `docs(root) : finalize README progress checklist, Docker usage, and visual regression notes`
-  - 檔案：`README.md`, `05-enterprise-multilayer/README.md`, `.github/workflows/05-enterprise-multilayer.yml`
-
-### Phase 8: `qa-onboarding-agent` — 完整 CUJ（Start → End）自動化導入落地 ✅ **Completed**
-> 已於 `01`～`05` 五套黃金範本與測試策略全數完備後正式落地，完整串通 **Start（Target URL）→ Stage 0 → Stage 1 → Stage 2（HITL）→ Stage 3 → Stage 4 → End（CI-Ready 交付）** CUJ：
-- [x] **#35** `add(qa-onboarding-agent) : build Stage 0-1 tools/explorer.py (aria_snapshot + bounded BFS + CAPTCHA/auth guard) and unit tests`
-- [x] **#36** `add(qa-onboarding-agent) : build Stage 2 tools/router.py (YAML model/strategy routing across full 01-05 blueprints) and unit tests`
-- [x] **#37** `add(qa-onboarding-agent) : add skills/qa-onboarding/SKILL.md orchestrating Start-to-End CUJ (Stage 0 to Stage 4 with HITL and self-healing)`
-- [x] **#38** `docs(qa-onboarding-agent) : run Start-to-End CUJ benchmark across TodoMVC, SauceDemo, OrangeHRM, and Practice Software Testing`
+> 完整的 `#01` ~ `#38` 分階段 Commit 開發清單與初期架構規劃紀錄，已封存於 [**docs/deprecate/incremental-commit-roadmap.md**](./docs/deprecate/incremental-commit-roadmap.md) 與 [**docs/deprecate/**](./docs/deprecate/)。
