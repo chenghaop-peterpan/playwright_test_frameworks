@@ -10,6 +10,7 @@ dependencies = [
 ]
 
 [tool.pytest.ini_options]
+pythonpath = ["."]
 testpaths = ["tests"]
 addopts = [
     "--base-url=https://demo.playwright.dev/todomvc",
