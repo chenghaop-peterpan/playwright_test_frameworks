@@ -1,0 +1,1317 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Playwright Test Report Dashboard</title>
+  <style>
+    :root {
+      --bg: #f6f8fa;
+      --surface: #ffffff;
+      --surface-muted: #f1f5f9;
+      --border: #d8dee4;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --accent: #2563eb;
+      --accent-soft: #eff6ff;
+      --pass: #15803d;
+      --pass-bg: #dcfce7;
+      --fail: #b91c1c;
+      --fail-bg: #fee2e2;
+      --warn: #b45309;
+      --warn-bg: #fef3c7;
+      --idle: #475569;
+      --idle-bg: #e2e8f0;
+      --code-bg: #0f172a;
+      --code-text: #e2e8f0;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+      --radius: 10px;
+    }
+
+    [data-theme="dark"] {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-muted: #1e293b;
+      --border: #283548;
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --accent: #60a5fa;
+      --accent-soft: #172554;
+      --pass: #4ade80;
+      --pass-bg: #052e16;
+      --fail: #f87171;
+      --fail-bg: #450a0a;
+      --warn: #fbbf24;
+      --warn-bg: #451a03;
+      --idle: #94a3b8;
+      --idle-bg: #1e293b;
+      --code-bg: #020617;
+      --code-text: #cbd5e1;
+      --shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    header.topbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      box-shadow: var(--shadow);
+    }
+
+    .topbar-inner {
+      max-width: 1360px;
+      margin: 0 auto;
+      padding: 14px 24px 0 24px;
+    }
+
+    .title-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-mark {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, #2563eb, #16a34a);
+      color: #fff;
+      font-weight: 800;
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      letter-spacing: -0.5px;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.2px;
+    }
+
+    .subtitle {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .btn, select.date-select {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 6px 12px;
+      border-radius: 7px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn:hover, select.date-select:hover {
+      background: var(--surface-muted);
+      text-decoration: none;
+    }
+    select.date-select {
+      padding-right: 24px;
+    }
+
+    .snapshot-banner {
+      background: var(--accent-soft);
+      border-bottom: 1px solid var(--border);
+      padding: 8px 24px;
+      font-size: 13px;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .snapshot-banner.visible { display: flex; }
+
+    .tab-bar {
+      display: flex;
+      gap: 4px;
+      overflow-x: auto;
+      scrollbar-width: thin;
+      padding-bottom: 0;
+    }
+
+    .tab-btn {
+      appearance: none;
+      border: none;
+      border-bottom: 2.5px solid transparent;
+      background: transparent;
+      color: var(--text-muted);
+      padding: 10px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      white-space: nowrap;
+      transition: color 0.15s, border-color 0.15s, background 0.15s;
+      border-radius: 6px 6px 0 0;
+    }
+    .tab-btn:hover {
+      color: var(--text);
+      background: var(--surface-muted);
+    }
+    .tab-btn.active {
+      color: var(--accent);
+      border-bottom-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.2px;
+    }
+    .pill-pass { background: var(--pass-bg); color: var(--pass); }
+    .pill-fail { background: var(--fail-bg); color: var(--fail); }
+    .pill-warn { background: var(--warn-bg); color: var(--warn); }
+    .pill-idle { background: var(--idle-bg); color: var(--idle); }
+
+    main.container {
+      max-width: 1360px;
+      margin: 24px auto 56px auto;
+      padding: 0 24px;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      box-shadow: var(--shadow);
+    }
+    .kpi-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+    .kpi-value {
+      font-size: 28px;
+      font-weight: 800;
+      margin-top: 4px;
+      letter-spacing: -0.5px;
+    }
+    .kpi-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+    .val-pass { color: var(--pass); }
+    .val-fail { color: var(--fail); }
+    .val-warn { color: var(--warn); }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      margin-bottom: 20px;
+      overflow: hidden;
+    }
+
+    .card-header {
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .card-header h2 {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 700;
+    }
+    .card-body { padding: 16px 18px; }
+
+    .progress-track {
+      width: 100%;
+      height: 10px;
+      border-radius: 999px;
+      background: var(--surface-muted);
+      overflow: hidden;
+      display: flex;
+    }
+    .progress-pass { background: #16a34a; height: 100%; }
+    .progress-fail { background: #dc2626; height: 100%; }
+    .progress-warn { background: #d97706; height: 100%; }
+
+    .trend-bars {
+      display: flex;
+      align-items: flex-end;
+      gap: 8px;
+      height: 112px;
+      padding: 10px 4px 4px 4px;
+      overflow-x: auto;
+    }
+    .trend-bar-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      min-width: 34px;
+      text-decoration: none;
+      color: var(--text-muted);
+    }
+    .trend-bar-col:hover { color: var(--text); text-decoration: none; }
+    .trend-bar-track {
+      width: 22px;
+      height: 74px;
+      background: var(--surface-muted);
+      border-radius: 5px;
+      display: flex;
+      align-items: flex-end;
+      overflow: hidden;
+      border: 2px solid transparent;
+    }
+    .trend-bar-col.current .trend-bar-track {
+      border-color: var(--accent);
+    }
+    .trend-bar-fill {
+      width: 100%;
+      border-radius: 3px 3px 0 0;
+      transition: opacity 0.15s;
+    }
+    .trend-bar-col:hover .trend-bar-fill { opacity: 0.85; }
+    .trend-fill-pass { background: #16a34a; }
+    .trend-fill-fail { background: #dc2626; }
+    .trend-fill-idle { background: #94a3b8; }
+    .trend-date-label {
+      font-size: 10px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      white-space: nowrap;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    th, td {
+      padding: 11px 14px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+    }
+    th {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      color: var(--text-muted);
+      background: var(--surface-muted);
+      font-weight: 700;
+    }
+    tr.clickable-row { cursor: pointer; transition: background 0.12s; }
+    tr.clickable-row:hover { background: var(--accent-soft); }
+    tbody tr:last-child td { border-bottom: none; }
+
+    .mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 12px;
+    }
+
+    .toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    .filter-group {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .filter-btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .filter-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .search-input {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 6px 12px;
+      border-radius: 7px;
+      font-size: 13px;
+      min-width: 240px;
+    }
+
+    .cmd-box {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 5px 10px;
+      font-size: 12px;
+    }
+
+    .details-row td {
+      background: var(--surface-muted);
+      padding: 12px 16px;
+    }
+
+    pre.log-block {
+      margin: 6px 0 0 0;
+      padding: 12px 14px;
+      border-radius: 8px;
+      background: var(--code-bg);
+      color: var(--code-text);
+      font-size: 12px;
+      overflow-x: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+      max-height: 420px;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 40px 20px;
+      color: var(--text-muted);
+    }
+    .empty-state h3 { margin: 0 0 8px 0; color: var(--text); }
+
+    .gallery {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 14px;
+    }
+    .thumb-card {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+      background: var(--surface-muted);
+    }
+    .thumb-card img {
+      width: 100%;
+      height: 170px;
+      object-fit: cover;
+      display: block;
+      cursor: zoom-in;
+      background: #000;
+    }
+    .thumb-meta {
+      padding: 8px 10px;
+      font-size: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    details.doc-drawer {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      margin-bottom: 10px;
+      background: var(--surface);
+    }
+    details.doc-drawer summary {
+      padding: 10px 14px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 13px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    details.doc-drawer pre.log-block {
+      margin: 0;
+      border-radius: 0 0 8px 8px;
+      max-height: 520px;
+    }
+
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      z-index: 200;
+      background: rgba(2, 6, 23, 0.85);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      cursor: zoom-out;
+    }
+    .lightbox.open { display: flex; }
+    .lightbox img {
+      max-width: 95vw;
+      max-height: 92vh;
+      border-radius: 8px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+    }
+
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+  <div class="snapshot-banner" id="snapshot-banner"></div>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="title-row">
+        <div class="brand">
+          <div class="brand-mark">PW</div>
+          <div>
+            <h1>Playwright Architecture Patterns — Test Report</h1>
+            <div class="subtitle" id="generated-meta">Loading report metadata...</div>
+          </div>
+        </div>
+        <div class="header-actions" id="header-actions">
+          <button class="btn" id="theme-toggle" type="button">Toggle Dark Mode</button>
+        </div>
+      </div>
+      <nav class="tab-bar" id="tab-bar" role="tablist"></nav>
+    </div>
+  </header>
+
+  <main class="container" id="main-content"></main>
+
+  <div class="lightbox" id="lightbox" onclick="closeLightbox()">
+    <img id="lightbox-img" alt="Artifact preview" />
+  </div>
+
+  <script>
+    const REPORT_DATA = {"generated_at": "2027-01-02 18:15:07 UTC+8", "page_context": {"mode": "latest", "run_date": "2027-01-02", "run_url": "https://github.com/chenghaop-peterpan/playwright_test_frameworks/actions/runs/53283180701", "latest_href": "./index.html", "history_prefix": "./"}, "summary": {"overall_status": "passed", "suites_executed": 6, "suites_total": 6, "total": 54, "passed": 54, "failed": 0, "errors": 0, "xfailed": 0, "skipped": 0, "pass_rate": 100.0, "duration_sec": 54.973}, "history": [{"date": "2027-01-02", "generated_at": "2027-01-02 18:15:07 UTC+8", "overall_status": "passed", "suites_executed": 6, "suites_total": 6, "total": 54, "passed": 54, "failed": 0, "errors": 0, "xfailed": 0, "skipped": 0, "pass_rate": 100.0, "duration_sec": 54.973, "run_url": "https://github.com/chenghaop-peterpan/playwright_test_frameworks/actions/runs/53283180701", "href": "history/2027-01-02/index.html", "project_statuses": {"01-feature-based": "passed", "02-classic-pom": "passed", "03-vertical-slice": "passed", "04-bdd-pytest": "passed", "05-enterprise-multilayer": "passed", "qa-onboarding-agent": "passed"}}], "projects": [{"project_id": "01-feature-based", "tab_label": "01 Feature-Based", "pattern": "Feature-Based (Minimal)", "sut_name": "Playwright TodoMVC", "sut_url": "https://demo.playwright.dev/todomvc", "has_results": true, "status": "passed", "timestamp": "2027-01-02 10:14:28", "duration_sec": 3.696, "total": 8, "passed": 8, "failed": 0, "errors": 0, "xfailed": 0, "skipped": 0, "rerun_command": "uv run --directory 01-feature-based pytest", "junit_rel_path": "01-feature-based/test-results/junit.xml", "testcases": [{"classname": "tests.test_open_todomvc", "name": "test_open_todomvc_link_has_expected_href[chromium]", "status": "passed", "duration_sec": 1.024, "message": "", "details": "", "stdout": "--------------------------------- Captured Out ---------------------------------", "stderr": "--------------------------------- Captured Err ---------------------------------"}, {"classname": "tests.test_smoke", "name": "test_todomvc_page_loads_with_title_and_input[chromium]", "status": "passed", "duration_sec": 0.229, "message": "", "details": "", "stdout": "--------------------------------- Captured Out ---------------------------------", "stderr": "--------------------------------- Captured Err ---------------------------------"}, {"classname": "tests.todo.test_add_delete", "name": "test_add_complete_and_delete_todos[chromium]", "status": "passed", "duration_sec": 0.465, "message": "", "details": "", "stdout": "--------------------------------- Captured Out ---------------------------------", "stderr": "--------------------------------- Captured Err ---------------------------------"}, {"classname": "tests.todo.test_add_delete", "name": "test_blank_todo_is_ignored[chromium]", "status": "passed", "duration_sec": 0.244, "message": "", "details": "", "stdout": "--------------------------------- Captured Out ---------------------------------", "stderr": "--------------------------------- Captured Err ---------------------------------"}, {"classname": "tests.todo.test_add_delete", "name": "test_edit_todo_and_cancel_with_escape[chromium]", "status": "passed", "duration_sec": 0.369, "message": "", "details": "", "stdout": "--------------------------------- Captured Out ---------------------------------", "stderr": "--------------------------------- Captured Err ---------------------------------"}, {"classname": "tests.todo.test_filter_complete", "name": "test_filter_todos_by_all_active_and_completed[chromium]", "status": "passed", "duration_sec": 0.536, "message": "", "details": "", "stdout": "--------------------------------- Captured Out ---------------------------------", "stderr": "--------------------------------- Captured Err ---------------------------------"}, {"classname": "tests.todo.test_filter_complete", "name": "test_toggle_all_and_clear_completed[chromium]", "status": "passed", "duration_sec": 0.375, "message": "", "details": "", "stdout": "--------------------------------- Captured Out ---------------------------------", "stderr": "--------------------------------- Captured Err ---------------------------------"}, {"classname": "tests.todo.test_filter_complete", "name": "test_todos_persist_after_page_reload[chromium]", "status": "passed", "duration_sec": 0.419, "message": "", "details": "", "stdout": "--------------------------------- Captured Out ---------------------------------", "stderr": "--------------------------------- Captured Err ---------------------------------"}], "images": [], "traces": [], "videos": [], "workspace_docs": []}, {"project_id": "02-classic-pom", "tab_label": "02 Classic POM", "pattern": "Classic POM + Fixtures", "sut_name": "SauceDemo", "sut_url": "https://www.saucedemo.com", "has_results": true, "status": "passed", "timestamp": "2027-01-02 10:14:28", "duration_sec": 5.856, "total": 9, "passed": 9, "failed": 0, "errors": 0, "xfailed": 0, "skipped": 0, "rerun_command": "uv run --directory 02-classic-pom pytest", "junit_rel_path": "02-classic-pom/test-results/junit.xml", "testcases": [{"classname": "tests.test_checkout", "name": "test_authenticated_inventory_loads_via_storage_state[chromium]", "status": "passed", "duration_sec": 2.073, "message": "", "details": "", "stdout": "--------------------------------- Captured Out ---------------------------------", "stderr": "--------------------------------- Captured Err ---------------------------------"}, {"classname": "tests.test_checkout", "name": "test_sort_products_updates_inventory_order[chromium-price_low_to_high]", "status": "passed", "duration_sec": 0.251, "message": "", "details": "", "stdout": "--------------------------------- Captured Out ---------------------------------", "stderr": "--------------------------------- Captured Err ---------------------------------"}, {"classname": "tests.test_checkout", "name": "test_sort_products_updates_inventory_order[chromium-price_high_to_low]", "status": "passed", "duration_sec": 0.271, "message": "", "details": "", "stdout": "--------------------------------- Captured Out ---------------------------------", "stderr": "--------------------------------- Captured Err ---------------------------------"}, {"classname": "tests.test_checkout", "name": "test_sort_products_updates_inventory_order[chromium-name_z_to_a]", "status": "passed", "duration_sec": 0.26, "message": "", "details": "", "stdout": "--------------------------------- Captured Out ---------------------------------", "stderr": "--------------------------------- Captured Err ---------------------------------"}, {"classname": "tests.test_checkout", "name": "test_add_two_items_and_complete_checkout[chromium]", "status": "passed", "duration_sec": 0.575, "message": "", "details": "", "stdout": "--------------------------------- Captured Out ---------------------------------", "stderr": "--------------------------------- Captured Err ---------------------------------"}, {"classname": "tests.test_login", "name": "test_login_page_loads_with_form_controls[chromium]", "status": "passed", "duration_sec": 0.267, "message": "", "details": "", "stdout": "--------------------------------- Captured Out ---------------------------------", "stderr": "--------------------------------- Captured Err ---------------------------------"}, {"classname": "tests.test_login", "name": "test_standard_user_can_login_and_logout[chromium]", "status": "passed", "duration_sec": 1.435, "message": "", "details": "", "stdout": "--------------------------------- Captured Out ---------------------------------", "stderr": "--------------------------------- Captured Err ---------------------------------"}, {"classname": "tests.test_login", "name": "test_invalid_login_shows_expected_error[chromium-locked_out_user]", "status": "passed", "duration_sec": 0.333, "message": "", "details": "", "stdout": "--------------------------------- Captured Out ---------------------------------", "stderr": "--------------------------------- Captured Err ---------------------------------"}, {"classname": "tests.test_login", "name": "test_invalid_login_shows_expected_error[chromium-invalid_password]", "status": "passed", "duration_sec": 0.36, "message": "", "details": "", "stdout": "--------------------------------- Captured Out ---------------------------------", "stderr": "--------------------------------- Captured Err ---------------------------------"}], "images": [], "traces": [], "videos": [], "workspace_docs": []}, {"project_id": "03-vertical-slice", "tab_label": "03 Vertical Slice", "pattern": "Vertical Slice / DDD", "sut_name": "OrangeHRM Demo", "sut_url": "https://opensource-demo.orangehrmlive.com", "has_results": true, "status": "passed", "timestamp": "2027-01-02 10:14:22", "duration_sec": 36.551, "total": 9, "passed": 9, "failed": 0, "errors": 0, "xfailed": 0, "skipped": 0, "rerun_command": "uv run --directory 03-vertical-slice pytest", "junit_rel_path": "03-vertical-slice/test-results/junit.xml", "testcases": [{"classname": "modules.auth.test_auth", "name": "test_login_page_renders_form_smoke[chromium]", "status": "passed", "duration_sec": 2.722, "message": "", "details": "", "stdout": "--------------------------------- Captured Out ---------------------------------", "stderr": "--------------------------------- Captured Err ---------------------------------"}, {"classname": "modules.auth.test_auth", "name": "test_admin_login_succeeds_and_displays_dashboard[chromium]", "status": "passed", "duration_sec": 3.675, "message": "", "details": "", "stdout": "--------------------------------- Captured Out ---------------------------------", "stderr": "--------------------------------- Captured Err ---------------------------------"}, {"classname": "modules.auth.test_auth", "name": "test_invalid_credentials_display_alert[chromium-wrong_password]", "status": "passed", "duration_sec": 3.342, "message": "", "details": "", "stdout": "--------------------------------- Captured Out ---------------------------------", "stderr": "--------------------------------- Captured Err ---------------------------------"}, {"classname": "modules.auth.test_auth", "name": "test_invalid_credentials_display_alert[chromium-unknown_username]", "status": "passed", "duration_sec": 3.078, "message": "", "details": "", "stdout": "--------------------------------- Captured Out ---------------------------------", "stderr": "--------------------------------- Captured Err ---------------------------------"}, {"classname": "modules.leave.test_leave", "name": "test_leave_module_renders_filter_interface_smoke[chromium]", "status": "passed", "duration_sec": 6.924, "message": "", "details": "", "stdout": "--------------------------------- Captured Out ---------------------------------", "stderr": "--------------------------------- Captured Err ---------------------------------"}, {"classname": "modules.leave.test_leave", "name": "test_leave_filter_search_and_reset_controls[chromium]", "status": "passed", "duration_sec": 4.142, "message": "", "details": "", "stdout": "--------------------------------- Captured Out ---------------------------------", "stderr": "--------------------------------- Captured Err ---------------------------------"}, {"classname": "modules.pim.test_pim", "name": "test_pim_module_loads_employee_table_smoke[chromium]", "status": "passed", "duration_sec": 3.959, "message": "", "details": "", "stdout": "--------------------------------- Captured Out ---------------------------------", "stderr": "--------------------------------- Captured Err ---------------------------------"}, {"classname": "modules.pim.test_pim", "name": "test_search_existing_employee_by_id_renders_matching_row[chromium]", "status": "passed", "duration_sec": 4.286, "message": "", "details": "", "stdout": "--------------------------------- Captured Out ---------------------------------", "stderr": "--------------------------------- Captured Err ---------------------------------"}, {"classname": "modules.pim.test_pim", "name": "test_search_nonexistent_employee_shows_no_records_found[chromium]", "status": "passed", "duration_sec": 4.385, "message": "", "details": "", "stdout": "--------------------------------- Captured Out ---------------------------------", "stderr": "--------------------------------- Captured Err ---------------------------------"}], "images": [], "traces": [], "videos": [], "workspace_docs": []}, {"project_id": "04-bdd-pytest", "tab_label": "04 BDD (pytest-bdd)", "pattern": "Gherkin BDD + POM", "sut_name": "SauceDemo", "sut_url": "https://www.saucedemo.com", "has_results": true, "status": "passed", "timestamp": "2027-01-02 10:14:28", "duration_sec": 3.565, "total": 6, "passed": 6, "failed": 0, "errors": 0, "xfailed": 0, "skipped": 0, "rerun_command": "uv run --directory 04-bdd-pytest pytest", "junit_rel_path": "04-bdd-pytest/test-results/junit.xml", "testcases": [{"classname": "step_defs.test_cart_steps", "name": "test_add_two_products_to_cart_and_verify_cart_badge_and_contents", "status": "passed", "duration_sec": 1.241, "message": "", "details": "", "stdout": "--------------------------------- Captured Out ---------------------------------", "stderr": "--------------------------------- Captured Err ---------------------------------"}, {"classname": "step_defs.test_cart_steps", "name": "test_remove_an_item_from_the_shopping_cart_updates_the_cart_badge", "status": "passed", "duration_sec": 0.433, "message": "", "details": "", "stdout": "--------------------------------- Captured Out ---------------------------------", "stderr": "--------------------------------- Captured Err ---------------------------------"}, {"classname": "step_defs.test_cart_steps", "name": "test_complete_endtoend_checkout_for_a_selected_product", "status": "passed", "duration_sec": 0.588, "message": "", "details": "", "stdout": "--------------------------------- Captured Out ---------------------------------", "stderr": "--------------------------------- Captured Err ---------------------------------"}, {"classname": "step_defs.test_login_steps", "name": "test_standard_user_logs_in_successfully", "status": "passed", "duration_sec": 0.522, "message": "", "details": "", "stdout": "--------------------------------- Captured Out ---------------------------------", "stderr": "--------------------------------- Captured Err ---------------------------------"}, {"classname": "step_defs.test_login_steps", "name": "test_unsuccessful_login_shows_a_clear_error_message[locked_out_user-secret_sauce-Sorry, this user has been locked out.]", "status": "passed", "duration_sec": 0.377, "message": "", "details": "", "stdout": "--------------------------------- Captured Out ---------------------------------", "stderr": "--------------------------------- Captured Err ---------------------------------"}, {"classname": "step_defs.test_login_steps", "name": "test_unsuccessful_login_shows_a_clear_error_message[standard_user-wrong_password-Username and password do not match any user in this service]", "status": "passed", "duration_sec": 0.37, "message": "", "details": "", "stdout": "--------------------------------- Captured Out ---------------------------------", "stderr": "--------------------------------- Captured Err ---------------------------------"}], "images": [], "traces": [], "videos": [], "workspace_docs": []}, {"project_id": "05-enterprise-multilayer", "tab_label": "05 Enterprise Multi-Layer", "pattern": "API + Mock + E2E + Visual", "sut_name": "Practice Software Testing", "sut_url": "https://practicesoftwaretesting.com", "has_results": true, "status": "passed", "timestamp": "2027-01-02 10:14:31", "duration_sec": 3.091, "total": 4, "passed": 4, "failed": 0, "errors": 0, "xfailed": 0, "skipped": 0, "rerun_command": "uv run --directory 05-enterprise-multilayer pytest", "junit_rel_path": "05-enterprise-multilayer/test-results/junit.xml", "testcases": [{"classname": "tests.api.test_catalog_api", "name": "test_products_endpoint_returns_valid_paginated_schema", "status": "passed", "duration_sec": 0.874, "message": "", "details": "", "stdout": "--------------------------------- Captured Out ---------------------------------", "stderr": "--------------------------------- Captured Err ---------------------------------"}, {"classname": "tests.api.test_catalog_api", "name": "test_categories_and_brands_endpoints_are_non_empty", "status": "passed", "duration_sec": 1.051, "message": "", "details": "", "stdout": "--------------------------------- Captured Out ---------------------------------", "stderr": "--------------------------------- Captured Err ---------------------------------"}, {"classname": "tests.api.test_catalog_api", "name": "test_product_detail_endpoint_matches_catalog_summary", "status": "passed", "duration_sec": 1.063, "message": "", "details": "", "stdout": "--------------------------------- Captured Out ---------------------------------", "stderr": "--------------------------------- Captured Err ---------------------------------"}, {"classname": "tests.api.test_catalog_api", "name": "test_dynamic_user_factory_generates_collision_free_profiles", "status": "passed", "duration_sec": 0.011, "message": "", "details": "", "stdout": "--------------------------------- Captured Out ---------------------------------", "stderr": "--------------------------------- Captured Err ---------------------------------"}], "images": [], "traces": [], "videos": [], "workspace_docs": []}, {"project_id": "qa-onboarding-agent", "tab_label": "QA Onboarding Agent", "pattern": "0-to-1 Autonomous Engine", "sut_name": "Multi-Site Benchmark", "sut_url": "https://demo.playwright.dev/todomvc", "has_results": true, "status": "passed", "timestamp": "2027-01-02 10:14:27", "duration_sec": 2.214, "total": 18, "passed": 18, "failed": 0, "errors": 0, "xfailed": 0, "skipped": 0, "rerun_command": "uv run --directory qa-onboarding-agent pytest", "junit_rel_path": "qa-onboarding-agent/test-results/junit.xml", "testcases": [{"classname": "tests.test_essential", "name": "test_add_complete_filter_and_clear_todo_journey[chromium]", "status": "passed", "duration_sec": 1.379, "message": "", "details": "", "stdout": "--------------------------------- Captured Out ---------------------------------", "stderr": "--------------------------------- Captured Err ---------------------------------"}, {"classname": "tests.test_essential", "name": "test_todo_persists_across_page_reload[chromium]", "status": "passed", "duration_sec": 0.368, "message": "", "details": "", "stdout": "--------------------------------- Captured Out ---------------------------------", "stderr": "--------------------------------- Captured Err ---------------------------------"}, {"classname": "tests.test_smoke", "name": "test_todomvc_homepage_smoke[chromium]", "status": "passed", "duration_sec": 0.273, "message": "", "details": "", "stdout": "--------------------------------- Captured Out ---------------------------------", "stderr": "--------------------------------- Captured Err ---------------------------------"}, {"classname": "tests.test_explorer_unit", "name": "test_normalize_route_pattern_collapses_dynamic_ids_and_queries[https://shop.example.com/products/12345?page=2&token=secret-/products/{id}]", "status": "passed", "duration_sec": 0.001, "message": "", "details": "", "stdout": "--------------------------------- Captured Out ---------------------------------", "stderr": "--------------------------------- Captured Err ---------------------------------"}, {"classname": "tests.test_explorer_unit", "name": "test_normalize_route_pattern_collapses_dynamic_ids_and_queries[https://shop.example.com/orders/550e8400-e29b-41d4-a716-446655440000-/orders/{id}]", "status": "passed", "duration_sec": 0.001, "message": "", "details": "", "stdout": "--------------------------------- Captured Out ---------------------------------", "stderr": "--------------------------------- Captured Err ---------------------------------"}, {"classname": "tests.test_explorer_unit", "name": "test_normalize_route_pattern_collapses_dynamic_ids_and_queries[https://shop.example.com/product/01MBAPKVZTXMY2GVQZRBSNH7G9-/product/{id}]", "status": "passed", "duration_sec": 0.001, "message": "", "details": "", "stdout": "--------------------------------- Captured Out ---------------------------------", "stderr": "--------------------------------- Captured Err ---------------------------------"}, {"classname": "tests.test_explorer_unit", "name": "test_normalize_route_pattern_collapses_dynamic_ids_and_queries[https://demo.playwright.dev/todomvc/#/active-/todomvc]", "status": "passed", "duration_sec": 0.001, "message": "", "details": "", "stdout": "--------------------------------- Captured Out ---------------------------------", "stderr": "--------------------------------- Captured Err ---------------------------------"}, {"classname": "tests.test_explorer_unit", "name": "test_destructive_link_filter_blocks_unsafe_actions", "status": "passed", "duration_sec": 0.0, "message": "", "details": "", "stdout": "--------------------------------- Captured Out ---------------------------------", "stderr": "--------------------------------- Captured Err ---------------------------------"}, {"classname": "tests.test_explorer_unit", "name": "test_captcha_and_auth_wall_detection_guardrails", "status": "passed", "duration_sec": 0.0, "message": "", "details": "", "stdout": "--------------------------------- Captured Out ---------------------------------", "stderr": "--------------------------------- Captured Err ---------------------------------"}, {"classname": "tests.test_explorer_unit", "name": "test_profile_selection_and_report_output", "status": "passed", "duration_sec": 0.003, "message": "", "details": "", "stdout": "--------------------------------- Captured Out ---------------------------------", "stderr": "--------------------------------- Captured Err ---------------------------------"}, {"classname": "tests.test_router_unit", "name": "test_strategy_routing_matches_expected_profile_and_blueprint[signals0-public-smoke-only-01-feature-based]", "status": "passed", "duration_sec": 0.008, "message": "", "details": "", "stdout": "--------------------------------- Captured Out ---------------------------------", "stderr": "--------------------------------- Captured Err ---------------------------------"}, {"classname": "tests.test_router_unit", "name": "test_strategy_routing_matches_expected_profile_and_blueprint[signals1-public-smoke-only-01-feature-based]", "status": "passed", "duration_sec": 0.007, "message": "", "details": "", "stdout": "--------------------------------- Captured Out ---------------------------------", "stderr": "--------------------------------- Captured Err ---------------------------------"}, {"classname": "tests.test_router_unit", "name": "test_strategy_routing_matches_expected_profile_and_blueprint[signals2-api-plus-e2e-05-enterprise-multilayer]", "status": "passed", "duration_sec": 0.008, "message": "", "details": "", "stdout": "--------------------------------- Captured Out ---------------------------------", "stderr": "--------------------------------- Captured Err ---------------------------------"}, {"classname": "tests.test_router_unit", "name": "test_strategy_routing_matches_expected_profile_and_blueprint[signals3-modular-vertical-slice-03-vertical-slice]", "status": "passed", "duration_sec": 0.008, "message": "", "details": "", "stdout": "--------------------------------- Captured Out ---------------------------------", "stderr": "--------------------------------- Captured Err ---------------------------------"}, {"classname": "tests.test_router_unit", "name": "test_strategy_routing_matches_expected_profile_and_blueprint[signals4-saas-core-e2e-02-classic-pom]", "status": "passed", "duration_sec": 0.009, "message": "", "details": "", "stdout": "--------------------------------- Captured Out ---------------------------------", "stderr": "--------------------------------- Captured Err ---------------------------------"}, {"classname": "tests.test_router_unit", "name": "test_strategy_routing_matches_expected_profile_and_blueprint[signals5-poc-light-01-feature-based]", "status": "passed", "duration_sec": 0.007, "message": "", "details": "", "stdout": "--------------------------------- Captured Out ---------------------------------", "stderr": "--------------------------------- Captured Err ---------------------------------"}, {"classname": "tests.test_router_unit", "name": "test_model_routing_applies_stage_tiers_and_stage4_retry_escalation", "status": "passed", "duration_sec": 0.007, "message": "", "details": "", "stdout": "--------------------------------- Captured Out ---------------------------------", "stderr": "--------------------------------- Captured Err ---------------------------------"}, {"classname": "tests.test_router_unit", "name": "test_unbuilt_blueprint_triggers_graceful_fallback_with_upgrade_note", "status": "passed", "duration_sec": 0.035, "message": "", "details": "", "stdout": "--------------------------------- Captured Out ---------------------------------", "stderr": "--------------------------------- Captured Err ---------------------------------"}], "images": [], "traces": [], "videos": [], "workspace_docs": [{"slug": "todomvc", "filename": "discovery_report.md", "rel_path": "qa-onboarding-agent/workspace/todomvc/discovery_report.md", "content": "# SUT Discovery Report — `https://demo.playwright.dev/todomvc`\n\n## 1. Summary & Guardrail Status\n\n| Metric | Value |\n| :--- | :--- |\n| Target URL | `https://demo.playwright.dev/todomvc` |\n| Discovery Profile | `public-spa` (requested: `auto`) |\n| Pre-authenticated `storage_state` | `False` |\n| CAPTCHA / Anti-Bot Detected | `False` |\n| Unauthenticated Auth Wall | `False` |\n| Pages Discovered | `1` |\n| Distinct Nav Modules | `0` |\n| Observed API Endpoints (XHR/Fetch) | `0` |\n| Same-Origin Errors | `0` |\n| Third-Party / Console Warnings | `0` |\n\n## 2. Discovered Routes\n\n| Depth | Route Pattern | HTTP | Title | Same-Origin Errors |\n| :-: | :--- | :-: | :--- | :-: |\n| 0 | `/todomvc` | 200 | React • TodoMVC | 0 |\n\n## 3. Observed API Endpoints (Query-Stripped)\n\n_No XHR/Fetch API requests observed during exploration._\n\n## 4. Per-Page ARIA Accessibility Tree Snapshots\n\n### 4.1 `/todomvc` — React • TodoMVC\n\n```yaml\n- text: This is just a demo of TodoMVC for testing, not the\n- link \"real TodoMVC app.\":\n  - /url: https://todomvc.com/\n- heading \"todos\" [level=1]\n- textbox \"What needs to be done?\"\n- contentinfo:\n  - paragraph: Double-click to edit a todo\n  - paragraph:\n    - text: Created by\n    - link \"Remo H. Jansen\":\n      - /url: http://github.com/remojansen/\n  - paragraph:\n    - text: Part of\n    - link \"TodoMVC\":\n      - /url: http://todomvc.com\n```"}, {"slug": "todomvc", "filename": "onboarding_summary.md", "rel_path": "qa-onboarding-agent/workspace/todomvc/onboarding_summary.md", "content": "# Stage 4 Onboarding Delivery Summary — Playwright TodoMVC\n\n- **Target URL**: `https://demo.playwright.dev/todomvc`\n- **Discovery Profile**: `public-spa`（1 route, 0 API endpoints, 0 same-origin errors）\n- **Selected Strategy Profile**: `poc-light`\n- **Applied Golden Blueprint**: `01-feature-based`（`degraded: false`）\n- **Model Routing Execution**:\n  - Stage 1（Explorer Summary）：`fast` (`flash`)\n  - Stage 2（Plan Alignment）：`reasoning` (`pro`)\n  - Stage 3（Code Generation）：`fast` (`flash`)\n  - Stage 4（Self-Healing）：**0 retries required**（first-run green!）\n\n---\n\n## Delivered Test Suite Summary\n\n| Suite | Marker | Count | Status |\n| :--- | :---: | :-: | :-: |\n| `tests/test_smoke.py` | `smoke`, `p0` | 1 | ✅ PASSED |\n| `tests/test_essential.py` | `essential`, `p0` / `p1` | 2 | ✅ PASSED |\n| `tests/test_explorer_unit.py` + `tests/test_router_unit.py` | `unit` | 15 | ✅ PASSED |\n\n- **Real SUT Bugs (`xfail`)**: `0`\n- **Blocked Routes**: `0`\n- **Assertion Weakening Violations**: `0`\n\n## CI-Ready Commands\n\n```bash\nuv run --directory qa-onboarding-agent pytest\nuv run --directory qa-onboarding-agent pytest -m \"smoke or p0\"\n```"}, {"slug": "todomvc", "filename": "routing_decision.md", "rel_path": "qa-onboarding-agent/workspace/todomvc/routing_decision.md", "content": "# Stage 2a Routing Decision — `https://demo.playwright.dev/todomvc`\n\n## Strategy & Blueprint Selection\n\n| Field | Decision |\n| :--- | :--- |\n| Strategy Profile | `poc-light` |\n| Rationale | Zero-overengineering feature-based strategy for lightweight public SPAs and rapid POCs. |\n| Smoke Budget | 1-2 primary routes |\n| Essential Budget | 1-2 core feature journeys |\n| Target Blueprint | `01-feature-based` |\n| Resolved Blueprint | `01-feature-based` (degraded: `False`) |\n| Repo Exemplar | `../01-feature-based` |\n| Starter Template | `specs/templates/tier1_feature_based.py` |\n| Seed Conftest | `specs/templates/conftest_template.py` |\n\n## Model Routing Plan (`provider: antigravity_subagent`)\n\n| Stage | Tier | Resolved Model |\n| :--- | :-: | :--- |\n| Stage 1 — Explore Summary | `fast` | `flash` |\n| Stage 2 — Plan Alignment (Planner) | `reasoning` | `pro` |\n| Stage 3 — Code Generation (Generator) | `fast` | `flash` |\n| Stage 4 — Self-Healing (`retry_1`) | `balanced` | `inherit` |\n| Stage 4 — Self-Healing (`retry_2`) | `reasoning` | `pro` |\n| Stage 4 — Self-Healing (`retry_3`) | `reasoning` | `pro` |"}, {"slug": "todomvc", "filename": "test_plan.md", "rel_path": "qa-onboarding-agent/workspace/todomvc/test_plan.md", "content": "# Stage 2b Test Plan (HITL Approved) — Playwright TodoMVC\n\n- **Target URL**: `https://demo.playwright.dev/todomvc`\n- **Discovery Report**: [`discovery_report.md`](./discovery_report.md)\n- **Deterministic Routing Decision**: [`routing_decision.md`](./routing_decision.md)\n- **Selected Strategy Profile**: `poc-light`\n- **Selected Golden Blueprint**: `01-feature-based` (`specs/templates/tier1_feature_based.py` + `specs/templates/conftest_template.py`)\n- **HITL Status**: ✅ Approved\n\n---\n\n## 1. Smoke Tests (`@pytest.mark.smoke`, `@pytest.mark.p0` — Read-Only)\n\n| ID | Test Function | Verification Scope |\n| :-: | :--- | :--- |\n| S-1 | `test_todomvc_homepage_smoke` | Entry route returns HTTP `< 400`, `<title>` matches `TodoMVC`, `heading \"todos\"` and `\"What needs to be done?\"` textbox are visible & enabled, 0 same-origin `pageerror`/`5xx`. |\n\n## 2. Essential Tests (`@pytest.mark.essential`, `@pytest.mark.p0` — 1–2 Core Journeys)\n\n| ID | Test Function | Verification Scope |\n| :-: | :--- | :--- |\n| E-1 | `test_add_complete_filter_and_clear_todo_journey` | Add 2 todos, mark the first completed, verify counter (`1 item left`), filter `Active` / `Completed` / `All`, click `Clear completed` and confirm only active item remains. |\n| E-2 | `test_todo_persists_across_page_reload` | Add a todo, reload the page, and assert SPA `localStorage` preserves the item and counter. |\n\n## 3. Explicit Out-of-Scope\n- Cross-site navigation to external `https://todomvc.com/` link (excluded from Gate 1 to prevent third-party flakiness)."}]}]};
+
+    const state = {
+      activeTab: "summary",
+      filterStatus: "all",
+      searchQuery: "",
+      expandedRows: new Set(),
+    };
+
+    function escapeHtml(value) {
+      return String(value ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function statusBadge(status, labelOverride) {
+      const map = {
+        passed: ["pill-pass", "PASS"],
+        failed: ["pill-fail", "FAIL"],
+        error: ["pill-fail", "ERROR"],
+        xfailed: ["pill-warn", "XFAIL"],
+        skipped: ["pill-warn", "SKIP"],
+        not_run: ["pill-idle", "NOT RUN"],
+      };
+      const [cls, text] = map[status] || ["pill-idle", status.toUpperCase()];
+      return `<span class="pill ${cls}">${escapeHtml(labelOverride || text)}</span>`;
+    }
+
+    function fallbackCopy(text) {
+      const area = document.createElement("textarea");
+      area.value = text;
+      area.style.position = "fixed";
+      area.style.opacity = "0";
+      document.body.appendChild(area);
+      area.focus();
+      area.select();
+      try {
+        document.execCommand("copy");
+      } finally {
+        document.body.removeChild(area);
+      }
+    }
+
+    function copyText(text, btn) {
+      const markCopied = () => {
+        const orig = btn.textContent;
+        btn.textContent = "Copied!";
+        setTimeout(() => (btn.textContent = orig), 1400);
+      };
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(text).then(markCopied).catch(() => {
+          fallbackCopy(text);
+          markCopied();
+        });
+      } else {
+        fallbackCopy(text);
+        markCopied();
+      }
+    }
+
+    function openLightbox(src) {
+      document.getElementById("lightbox-img").src = src;
+      document.getElementById("lightbox").classList.add("open");
+    }
+
+    function closeLightbox() {
+      document.getElementById("lightbox").classList.remove("open");
+    }
+
+    function selectTab(tabId) {
+      state.activeTab = tabId;
+      state.filterStatus = "all";
+      state.searchQuery = "";
+      state.expandedRows.clear();
+      if (window.location.hash !== `#${tabId}`) {
+        history.replaceState(null, "", `#${tabId}`);
+      }
+      render();
+    }
+
+    function historyHref(entry) {
+      const prefix = (REPORT_DATA.page_context && REPORT_DATA.page_context.history_prefix) || "./";
+      return `${prefix}${entry.href}`;
+    }
+
+    function navigateHistory(url) {
+      if (url) {
+        window.location.href = url;
+      }
+    }
+
+    function renderHeaderExtras() {
+      const ctx = REPORT_DATA.page_context || {};
+      const history = REPORT_DATA.history || [];
+      const banner = document.getElementById("snapshot-banner");
+
+      if (ctx.mode === "snapshot") {
+        banner.classList.add("visible");
+        banner.innerHTML = `
+          <span>Viewing archived daily report for <strong>${escapeHtml(ctx.run_date)}</strong></span>
+          <a class="btn" href="${escapeHtml(ctx.latest_href || "../../index.html")}">&larr; Back to Latest Report</a>
+        `;
+      } else {
+        banner.classList.remove("visible");
+        banner.innerHTML = "";
+      }
+
+      const actions = document.getElementById("header-actions");
+      const parts = [];
+      if (history.length > 0) {
+        const opts = history
+          .map((h) => {
+            const href = historyHref(h);
+            const selected = h.date === ctx.run_date ? "selected" : "";
+            return `<option value="${escapeHtml(href)}" ${selected}>${escapeHtml(h.date)} (${h.pass_rate}%)</option>`;
+          })
+          .join("");
+        parts.push(
+          `<select class="date-select" aria-label="Switch daily report date" onchange="navigateHistory(this.value)">${opts}</select>`
+        );
+      }
+      if (ctx.run_url) {
+        parts.push(
+          `<a class="btn" href="${escapeHtml(ctx.run_url)}" target="_blank" rel="noopener">View CI Run &nearr;</a>`
+        );
+      }
+      parts.push(`<button class="btn" id="theme-toggle" type="button">Toggle Dark Mode</button>`);
+      actions.innerHTML = parts.join("");
+      bindThemeToggle();
+    }
+
+    function renderTabBar() {
+      const s = REPORT_DATA.summary;
+      const summaryPill =
+        s.overall_status === "not_run"
+          ? statusBadge("not_run", "0")
+          : s.failed + s.errors > 0
+            ? statusBadge("failed", `${s.failed + s.errors} FAIL`)
+            : statusBadge("passed", `${s.passed}/${s.total}`);
+
+      let html = `
+        <button class="tab-btn ${state.activeTab === "summary" ? "active" : ""}"
+                role="tab" onclick="selectTab('summary')">
+          <span>Summary</span>
+          ${summaryPill}
+        </button>
+      `;
+
+      for (const p of REPORT_DATA.projects) {
+        let pillHtml = statusBadge("not_run", "Not Run");
+        if (p.has_results) {
+          if (p.failed + p.errors > 0) {
+            pillHtml = statusBadge("failed", `${p.failed + p.errors} Fail`);
+          } else {
+            pillHtml = statusBadge("passed", `${p.passed}/${p.total}`);
+          }
+        }
+        html += `
+          <button class="tab-btn ${state.activeTab === p.project_id ? "active" : ""}"
+                  role="tab" onclick="selectTab('${escapeHtml(p.project_id)}')">
+            <span>${escapeHtml(p.tab_label)}</span>
+            ${pillHtml}
+          </button>
+        `;
+      }
+      document.getElementById("tab-bar").innerHTML = html;
+    }
+
+    function renderDailyHistoryCard() {
+      const history = REPORT_DATA.history || [];
+      if (history.length === 0) return "";
+
+      const ctx = REPORT_DATA.page_context || {};
+      const chronological = [...history].reverse();
+
+      const barsHtml = chronological
+        .map((h) => {
+          const fillCls =
+            h.overall_status === "passed"
+              ? "trend-fill-pass"
+              : h.overall_status === "failed"
+                ? "trend-fill-fail"
+                : "trend-fill-idle";
+          const barPct = h.total > 0 ? Math.max(12, Math.round(h.pass_rate)) : 12;
+          const isCurrent = h.date === ctx.run_date ? "current" : "";
+          const shortDate = h.date.slice(5); // MM-DD
+          const tip = `${h.date}: ${h.passed}/${h.total} passed (${h.pass_rate}%), ${h.duration_sec.toFixed(1)}s`;
+          return `
+            <a class="trend-bar-col ${isCurrent}" href="${escapeHtml(historyHref(h))}" title="${escapeHtml(tip)}">
+              <div class="trend-bar-track">
+                <div class="trend-bar-fill ${fillCls}" style="height:${barPct}%"></div>
+              </div>
+              <span class="trend-date-label">${escapeHtml(shortDate)}</span>
+            </a>
+          `;
+        })
+        .join("");
+
+      const rowsHtml = history
+        .slice(0, 10)
+        .map((h) => {
+          const isCurrent = h.date === ctx.run_date;
+          return `
+            <tr>
+              <td class="mono">
+                <strong>${escapeHtml(h.date)}</strong>
+                ${isCurrent ? ' <span class="pill pill-idle">Current</span>' : ""}
+              </td>
+              <td>${statusBadge(h.overall_status)}</td>
+              <td><strong>${h.passed}</strong> / ${h.total}</td>
+              <td class="${h.failed + h.errors > 0 ? "val-fail" : ""}">${h.failed + h.errors}</td>
+              <td class="mono">${h.pass_rate}%</td>
+              <td class="mono">${h.duration_sec.toFixed(2)}s</td>
+              <td><a class="btn" href="${escapeHtml(historyHref(h))}">Open Snapshot &rarr;</a></td>
+            </tr>
+          `;
+        })
+        .join("");
+
+      return `
+        <div class="card">
+          <div class="card-header">
+            <h2>Daily Report History &amp; Trend (${history.length} day${history.length === 1 ? "" : "s"})</h2>
+            <span class="subtitle">Click any bar or row to inspect that day's full tabbed snapshot</span>
+          </div>
+          <div class="card-body" style="padding-bottom:10px">
+            <div class="trend-bars">${barsHtml}</div>
+          </div>
+          <div style="overflow-x:auto">
+            <table>
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>Status</th>
+                  <th>Passed</th>
+                  <th>Failed</th>
+                  <th>Pass Rate</th>
+                  <th>Duration</th>
+                  <th>Snapshot</th>
+                </tr>
+              </thead>
+              <tbody>${rowsHtml}</tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderSummaryTab() {
+      const s = REPORT_DATA.summary;
+      const failTotal = s.failed + s.errors;
+      const warnTotal = s.xfailed + s.skipped;
+      const passPct = s.total ? (s.passed / s.total) * 100 : 0;
+      const failPct = s.total ? (failTotal / s.total) * 100 : 0;
+      const warnPct = s.total ? (warnTotal / s.total) * 100 : 0;
+
+      const allFailures = [];
+      for (const p of REPORT_DATA.projects) {
+        for (const tc of p.testcases) {
+          if (tc.status === "failed" || tc.status === "error") {
+            allFailures.push({ project: p, tc });
+          }
+        }
+      }
+
+      const projectRows = REPORT_DATA.projects
+        .map((p) => {
+          const rate = p.total ? ((p.passed / p.total) * 100).toFixed(1) + "%" : "—";
+          const pPassPct = p.total ? (p.passed / p.total) * 100 : 0;
+          const pFailPct = p.total ? ((p.failed + p.errors) / p.total) * 100 : 0;
+          const pWarnPct = p.total ? ((p.xfailed + p.skipped) / p.total) * 100 : 0;
+          return `
+            <tr class="clickable-row" onclick="selectTab('${escapeHtml(p.project_id)}')">
+              <td>
+                <strong>${escapeHtml(p.tab_label)}</strong><br/>
+                <span class="mono" style="color:var(--text-muted)">${escapeHtml(p.project_id)}</span>
+              </td>
+              <td>${escapeHtml(p.pattern)}</td>
+              <td>${escapeHtml(p.sut_name)}</td>
+              <td>${statusBadge(p.status)}</td>
+              <td><strong>${p.passed}</strong> / ${p.total}</td>
+              <td class="${p.failed + p.errors > 0 ? "val-fail" : ""}">${p.failed + p.errors}</td>
+              <td class="${p.xfailed + p.skipped > 0 ? "val-warn" : ""}">${p.xfailed + p.skipped}</td>
+              <td style="min-width:120px">
+                <div style="font-size:11px;margin-bottom:4px;font-weight:600">${rate}</div>
+                <div class="progress-track">
+                  <div class="progress-pass" style="width:${pPassPct}%"></div>
+                  <div class="progress-fail" style="width:${pFailPct}%"></div>
+                  <div class="progress-warn" style="width:${pWarnPct}%"></div>
+                </div>
+              </td>
+              <td class="mono">${p.duration_sec.toFixed(2)}s</td>
+              <td class="mono" style="color:var(--text-muted)">${escapeHtml(p.timestamp)}</td>
+            </tr>
+          `;
+        })
+        .join("");
+
+      let failureSection = "";
+      if (s.suites_executed === 0) {
+        failureSection = `
+          <div class="card">
+            <div class="card-body empty-state">
+              <h3>No test results detected yet</h3>
+              <p>Run any subproject with <code>uv run --directory 01-feature-based pytest</code> and rebuild this dashboard.</p>
+            </div>
+          </div>
+        `;
+      } else if (allFailures.length === 0) {
+        failureSection = `
+          <div class="card">
+            <div class="card-body" style="display:flex;align-items:center;gap:12px">
+              ${statusBadge("passed", "ALL GREEN")}
+              <span>All <strong>${s.total}</strong> executed tests across <strong>${s.suites_executed}</strong> suite(s) completed with 0 unexpected failures.</span>
+            </div>
+          </div>
+        `;
+      } else {
+        const failRows = allFailures
+          .map(
+            ({ project, tc }) => `
+              <tr class="clickable-row" onclick="selectTab('${escapeHtml(project.project_id)}')">
+                <td><strong>${escapeHtml(project.tab_label)}</strong></td>
+                <td class="mono">${escapeHtml(tc.name)}</td>
+                <td>${statusBadge(tc.status)}</td>
+                <td style="color:var(--fail)">${escapeHtml(tc.message || "See traceback in project tab")}</td>
+                <td><button class="btn" type="button">Inspect &rarr;</button></td>
+              </tr>
+            `
+          )
+          .join("");
+        failureSection = `
+          <div class="card">
+            <div class="card-header">
+              <h2>Failure Spotlight (${allFailures.length})</h2>
+              <span class="subtitle">Click any row to jump directly to its subproject tab</span>
+            </div>
+            <div style="overflow-x:auto">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Subproject</th>
+                    <th>Test Case</th>
+                    <th>Status</th>
+                    <th>Failure Message</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody>${failRows}</tbody>
+              </table>
+            </div>
+          </div>
+        `;
+      }
+
+      return `
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-label">Suites Executed</div>
+            <div class="kpi-value">${s.suites_executed} <span style="font-size:16px;color:var(--text-muted)">/ ${s.suites_total}</span></div>
+            <div class="kpi-sub">Click any tab above to drill in</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Total Tests</div>
+            <div class="kpi-value">${s.total}</div>
+            <div class="kpi-sub">Pass Rate: <strong>${s.pass_rate}%</strong></div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Passed</div>
+            <div class="kpi-value val-pass">${s.passed}</div>
+            <div class="kpi-sub">Green assertions verified</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Failed / Error</div>
+            <div class="kpi-value ${failTotal > 0 ? "val-fail" : ""}">${failTotal}</div>
+            <div class="kpi-sub">${s.failed} failed, ${s.errors} errors</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">XFail / Skipped</div>
+            <div class="kpi-value ${warnTotal > 0 ? "val-warn" : ""}">${warnTotal}</div>
+            <div class="kpi-sub">${s.xfailed} xfailed, ${s.skipped} skipped</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Total Duration</div>
+            <div class="kpi-value">${s.duration_sec.toFixed(2)}s</div>
+            <div class="kpi-sub">Aggregated suite wall time</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-body">
+            <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:600;margin-bottom:8px">
+              <span>Overall Health Distribution</span>
+              <span>${s.pass_rate}% Passed</span>
+            </div>
+            <div class="progress-track" style="height:12px">
+              <div class="progress-pass" style="width:${passPct}%"></div>
+              <div class="progress-fail" style="width:${failPct}%"></div>
+              <div class="progress-warn" style="width:${warnPct}%"></div>
+            </div>
+          </div>
+        </div>
+
+        ${failureSection}
+
+        <div class="card">
+          <div class="card-header">
+            <h2>Subproject Reports Overview</h2>
+            <span class="subtitle">Click any subproject row to open its dedicated report tab</span>
+          </div>
+          <div style="overflow-x:auto">
+            <table>
+              <thead>
+                <tr>
+                  <th>Subproject</th>
+                  <th>Architecture</th>
+                  <th>Target SUT</th>
+                  <th>Status</th>
+                  <th>Passed</th>
+                  <th>Failed</th>
+                  <th>XFail/Skip</th>
+                  <th>Pass Rate</th>
+                  <th>Duration</th>
+                  <th>Last Run</th>
+                </tr>
+              </thead>
+              <tbody>${projectRows}</tbody>
+            </table>
+          </div>
+        </div>
+
+        ${renderDailyHistoryCard()}
+      `;
+    }
+
+    function toggleDetails(rowKey) {
+      if (state.expandedRows.has(rowKey)) {
+        state.expandedRows.delete(rowKey);
+      } else {
+        state.expandedRows.add(rowKey);
+      }
+      render();
+    }
+
+    function setFilter(status) {
+      state.filterStatus = status;
+      render();
+    }
+
+    function setSearch(value) {
+      state.searchQuery = value;
+      const input = document.getElementById("test-search-input");
+      const selStart = input ? input.selectionStart : value.length;
+      const selEnd = input ? input.selectionEnd : value.length;
+      render();
+      const restored = document.getElementById("test-search-input");
+      if (restored) {
+        restored.focus();
+        restored.setSelectionRange(selStart, selEnd);
+      }
+    }
+
+    function renderProjectTab(p) {
+      const failTotal = p.failed + p.errors;
+      const warnTotal = p.xfailed + p.skipped;
+      const passRate = p.total ? ((p.passed / p.total) * 100).toFixed(1) + "%" : "—";
+      const ctx = REPORT_DATA.page_context || {};
+
+      const headerCard = `
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2>${escapeHtml(p.tab_label)} &nbsp; ${statusBadge(p.status)}</h2>
+              <div class="subtitle" style="margin-top:4px">
+                Architecture: <strong>${escapeHtml(p.pattern)}</strong> &middot;
+                SUT: <a href="${escapeHtml(p.sut_url)}" target="_blank" rel="noopener">${escapeHtml(p.sut_name)}</a> &middot;
+                Last Run: <span class="mono">${escapeHtml(p.timestamp)}</span>
+              </div>
+            </div>
+            <div class="cmd-box">
+              <span class="mono">${escapeHtml(p.rerun_command)}</span>
+              <button class="btn" type="button" onclick="copyText('${escapeHtml(p.rerun_command)}', this)">Copy</button>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="kpi-grid" style="margin-bottom:0">
+              <div class="kpi-card">
+                <div class="kpi-label">Total</div>
+                <div class="kpi-value">${p.total}</div>
+              </div>
+              <div class="kpi-card">
+                <div class="kpi-label">Passed</div>
+                <div class="kpi-value val-pass">${p.passed}</div>
+              </div>
+              <div class="kpi-card">
+                <div class="kpi-label">Failed / Error</div>
+                <div class="kpi-value ${failTotal > 0 ? "val-fail" : ""}">${failTotal}</div>
+              </div>
+              <div class="kpi-card">
+                <div class="kpi-label">XFail / Skipped</div>
+                <div class="kpi-value ${warnTotal > 0 ? "val-warn" : ""}">${warnTotal}</div>
+              </div>
+              <div class="kpi-card">
+                <div class="kpi-label">Pass Rate / Time</div>
+                <div class="kpi-value" style="font-size:22px">${passRate} <span class="mono" style="font-size:13px;color:var(--text-muted)">(${p.duration_sec.toFixed(2)}s)</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+
+      let testCasesCard = "";
+      if (!p.has_results) {
+        testCasesCard = `
+          <div class="card">
+            <div class="card-body empty-state">
+              <h3>No JUnit XML report found for ${escapeHtml(p.project_id)}</h3>
+              <p>Expected file: <code class="mono">${escapeHtml(p.junit_rel_path)}</code></p>
+              <p>Run <code class="mono">${escapeHtml(p.rerun_command)}</code> and rebuild this dashboard to populate this tab.</p>
+            </div>
+          </div>
+        `;
+      } else {
+        const q = state.searchQuery.trim().toLowerCase();
+        const filtered = p.testcases.filter((tc) => {
+          if (state.filterStatus === "failed" && tc.status !== "failed" && tc.status !== "error") {
+            return false;
+          }
+          if (state.filterStatus === "passed" && tc.status !== "passed") {
+            return false;
+          }
+          if (state.filterStatus === "warn" && tc.status !== "xfailed" && tc.status !== "skipped") {
+            return false;
+          }
+          if (q) {
+            const hay = `${tc.classname} ${tc.name} ${tc.message}`.toLowerCase();
+            return hay.includes(q);
+          }
+          return true;
+        });
+
+        const rowsHtml = filtered
+          .map((tc, idx) => {
+            const rowKey = `${p.project_id}:${idx}:${tc.name}`;
+            const hasExtra = Boolean(tc.message || tc.details || tc.stdout || tc.stderr);
+            const isExpanded = state.expandedRows.has(rowKey);
+            let mainRow = `
+              <tr class="${hasExtra ? "clickable-row" : ""}" ${hasExtra ? `onclick="toggleDetails('${escapeHtml(rowKey)}')"` : ""}>
+                <td>${statusBadge(tc.status)}</td>
+                <td>
+                  <div class="mono" style="font-weight:600">${escapeHtml(tc.name)}</div>
+                  <div class="mono" style="font-size:11px;color:var(--text-muted)">${escapeHtml(tc.classname)}</div>
+                  ${tc.message ? `<div style="font-size:12px;color:var(--fail);margin-top:3px">${escapeHtml(tc.message)}</div>` : ""}
+                </td>
+                <td class="mono">${tc.duration_sec.toFixed(3)}s</td>
+                <td>${hasExtra ? `<button class="btn" type="button">${isExpanded ? "Hide Details" : "View Details"}</button>` : "<span style='color:var(--text-muted);font-size:12px'>—</span>"}</td>
+              </tr>
+            `;
+            if (isExpanded && hasExtra) {
+              const blocks = [];
+              if (tc.details) {
+                blocks.push(`<div><strong>Traceback / Details</strong><pre class="log-block">${escapeHtml(tc.details)}</pre></div>`);
+              }
+              if (tc.stdout) {
+                blocks.push(`<div style="margin-top:10px"><strong>Captured stdout / Logs</strong><pre class="log-block">${escapeHtml(tc.stdout)}</pre></div>`);
+              }
+              if (tc.stderr) {
+                blocks.push(`<div style="margin-top:10px"><strong>Captured stderr</strong><pre class="log-block">${escapeHtml(tc.stderr)}</pre></div>`);
+              }
+              mainRow += `<tr class="details-row"><td colspan="4">${blocks.join("")}</td></tr>`;
+            }
+            return mainRow;
+          })
+          .join("");
+
+        testCasesCard = `
+          <div class="card">
+            <div class="card-header">
+              <h2>Test Cases (${filtered.length} / ${p.total})</h2>
+            </div>
+            <div class="card-body" style="padding-bottom:8px">
+              <div class="toolbar">
+                <div class="filter-group">
+                  <button class="filter-btn ${state.filterStatus === "all" ? "active" : ""}" onclick="setFilter('all')">All (${p.total})</button>
+                  <button class="filter-btn ${state.filterStatus === "failed" ? "active" : ""}" onclick="setFilter('failed')">Failed (${failTotal})</button>
+                  <button class="filter-btn ${state.filterStatus === "passed" ? "active" : ""}" onclick="setFilter('passed')">Passed (${p.passed})</button>
+                  <button class="filter-btn ${state.filterStatus === "warn" ? "active" : ""}" onclick="setFilter('warn')">XFail / Skip (${warnTotal})</button>
+                </div>
+                <input id="test-search-input" class="search-input" type="search" placeholder="Search test name, module, or error..."
+                       value="${escapeHtml(state.searchQuery)}"
+                       oninput="setSearch(this.value)" />
+              </div>
+            </div>
+            <div style="overflow-x:auto">
+              <table>
+                <thead>
+                  <tr>
+                    <th style="width:100px">Status</th>
+                    <th>Test Case &amp; Module</th>
+                    <th style="width:100px">Duration</th>
+                    <th style="width:130px">Details</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${rowsHtml || `<tr><td colspan="4" class="empty-state">No test cases match the current filter.</td></tr>`}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        `;
+      }
+
+      let artifactsHtml = "";
+      if (p.images.length > 0 || p.traces.length > 0 || p.videos.length > 0) {
+        const galleryHtml = p.images.length
+          ? `
+            <h3 style="margin:0 0 10px 0;font-size:13px">Screenshots &amp; Visual Diffs (${p.images.length})</h3>
+            <div class="gallery" style="margin-bottom:18px">
+              ${p.images
+                .map(
+                  (img) => `
+                    <div class="thumb-card">
+                      ${
+                        img.data_uri
+                          ? `<img src="${img.data_uri}" alt="${escapeHtml(img.name)}" onclick="openLightbox('${img.data_uri}')" />`
+                          : `<div class="empty-state" style="padding:24px">Image &gt; 2MB (${img.size_kb} KB)<br/><span class="mono">${escapeHtml(img.rel_path)}</span></div>`
+                      }
+                      <div class="thumb-meta">
+                        <span class="mono" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${escapeHtml(img.rel_path)}">${escapeHtml(img.name)}</span>
+                        <span class="pill ${img.kind === "visual-diff" ? "pill-warn" : "pill-idle"}">${escapeHtml(img.kind)}</span>
+                      </div>
+                    </div>
+                  `
+                )
+                .join("")}
+            </div>
+          `
+          : "";
+
+        const traceHint = ctx.run_url
+          ? `<div class="subtitle" style="margin-bottom:8px">Download trace ZIPs from the <a href="${escapeHtml(ctx.run_url)}" target="_blank" rel="noopener">GitHub Actions Run Artifacts</a> or open locally:</div>`
+          : "";
+
+        const tracesHtml = p.traces.length
+          ? `
+            <h3 style="margin:0 0 8px 0;font-size:13px">Playwright Traces (${p.traces.length})</h3>
+            ${traceHint}
+            <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:14px">
+              ${p.traces
+                .map(
+                  (tr) => `
+                    <div class="cmd-box" style="justify-content:space-between;width:100%">
+                      <span class="mono">${escapeHtml(tr.view_command)}</span>
+                      <button class="btn" type="button" onclick="copyText('${escapeHtml(tr.view_command)}', this)">Copy Command</button>
+                    </div>
+                  `
+                )
+                .join("")}
+            </div>
+          `
+          : "";
+
+        const videosHtml = p.videos.length
+          ? `
+            <h3 style="margin:0 0 8px 0;font-size:13px">Failure Recordings (${p.videos.length})</h3>
+            <ul class="mono" style="margin:0;padding-left:20px">
+              ${p.videos.map((v) => `<li>${escapeHtml(v)}</li>`).join("")}
+            </ul>
+          `
+          : "";
+
+        artifactsHtml = `
+          <div class="card">
+            <div class="card-header">
+              <h2>Playwright Diagnostic Artifacts</h2>
+              <span class="subtitle">From ${escapeHtml(p.project_id)}/test-results/</span>
+            </div>
+            <div class="card-body">
+              ${galleryHtml}${tracesHtml}${videosHtml}
+            </div>
+          </div>
+        `;
+      }
+
+      let workspaceHtml = "";
+      if (p.workspace_docs && p.workspace_docs.length > 0) {
+        workspaceHtml = `
+          <div class="card">
+            <div class="card-header">
+              <h2>Onboarding Workspace Deliverables (${p.workspace_docs.length})</h2>
+              <span class="subtitle">Generated Markdown reports under qa-onboarding-agent/workspace/</span>
+            </div>
+            <div class="card-body">
+              ${p.workspace_docs
+                .map(
+                  (doc) => `
+                    <details class="doc-drawer">
+                      <summary>
+                        <span>${escapeHtml(doc.slug)} / <strong>${escapeHtml(doc.filename)}</strong></span>
+                        <span class="mono" style="color:var(--text-muted)">${escapeHtml(doc.rel_path)}</span>
+                      </summary>
+                      <pre class="log-block">${escapeHtml(doc.content)}</pre>
+                    </details>
+                  `
+                )
+                .join("")}
+            </div>
+          </div>
+        `;
+      }
+
+      return headerCard + testCasesCard + artifactsHtml + workspaceHtml;
+    }
+
+    function render() {
+      const ctx = REPORT_DATA.page_context || {};
+      const dateLabel = ctx.run_date ? `Report ${ctx.run_date} · ` : "";
+      document.getElementById("generated-meta").textContent =
+        `${dateLabel}Generated ${REPORT_DATA.generated_at} · ${REPORT_DATA.summary.suites_executed}/${REPORT_DATA.summary.suites_total} suites loaded`;
+      renderHeaderExtras();
+      renderTabBar();
+
+      const main = document.getElementById("main-content");
+      if (state.activeTab === "summary") {
+        main.innerHTML = renderSummaryTab();
+      } else {
+        const project = REPORT_DATA.projects.find((p) => p.project_id === state.activeTab);
+        main.innerHTML = project ? renderProjectTab(project) : renderSummaryTab();
+      }
+    }
+
+    function bindThemeToggle() {
+      const btn = document.getElementById("theme-toggle");
+      if (!btn) return;
+      btn.onclick = () => {
+        const next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+        document.documentElement.setAttribute("data-theme", next);
+        try {
+          localStorage.setItem("pw-report-theme", next);
+        } catch (_) {}
+      };
+    }
+
+    function initTheme() {
+      let saved = null;
+      try {
+        saved = localStorage.getItem("pw-report-theme");
+      } catch (_) {}
+      const preferred =
+        saved || (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+      document.documentElement.setAttribute("data-theme", preferred);
+    }
+
+    function initFromHash() {
+      const hash = window.location.hash.replace(/^#/, "");
+      const validIds = new Set(["summary", ...REPORT_DATA.projects.map((p) => p.project_id)]);
+      if (validIds.has(hash)) {
+        state.activeTab = hash;
+      }
+    }
+
+    window.addEventListener("hashchange", () => {
+      initFromHash();
+      render();
+    });
+
+    initTheme();
+    initFromHash();
+    render();
+  </script>
+</body>
+</html>

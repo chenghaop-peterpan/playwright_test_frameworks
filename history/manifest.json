@@ -1,0 +1,31 @@
+{
+  "updated_at": "2027-01-02 18:15:07 UTC+8",
+  "retention_days": 30,
+  "runs": [
+    {
+      "date": "2027-01-02",
+      "generated_at": "2027-01-02 18:15:07 UTC+8",
+      "overall_status": "passed",
+      "suites_executed": 6,
+      "suites_total": 6,
+      "total": 54,
+      "passed": 54,
+      "failed": 0,
+      "errors": 0,
+      "xfailed": 0,
+      "skipped": 0,
+      "pass_rate": 100.0,
+      "duration_sec": 54.973,
+      "run_url": "https://github.com/chenghaop-peterpan/playwright_test_frameworks/actions/runs/53283180701",
+      "href": "history/2027-01-02/index.html",
+      "project_statuses": {
+        "01-feature-based": "passed",
+        "02-classic-pom": "passed",
+        "03-vertical-slice": "passed",
+        "04-bdd-pytest": "passed",
+        "05-enterprise-multilayer": "passed",
+        "qa-onboarding-agent": "passed"
+      }
+    }
+  ]
+}
