@@ -35,8 +35,11 @@ class HomePage:
     def open(self) -> None:
         """Open the storefront home page and verify header and filter shell load."""
         response = self.page.goto(self.base_url, wait_until="domcontentloaded")
+        status = response.status if response is not None else None
         assert response is not None and response.ok, (
-            f"Expected HTTP < 400 on storefront home, got {response}"
+            f"Expected HTTP < 400 on storefront home ({self.base_url}), got HTTP {status}. "
+            "If running from a cloud CI runner and receiving HTTP 403, Cloudflare WAF may be "
+            "blocking datacenter IPs; run `-m api` in CI or execute full UI/E2E/Visual locally."
         )
         self.header.expect_visible()
         expect(self.filters_panel).to_be_visible()

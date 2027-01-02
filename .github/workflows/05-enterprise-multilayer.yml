@@ -14,7 +14,7 @@ on:
   workflow_dispatch:
     inputs:
       marker:
-        description: "Pytest marker to run ('default' runs API + UI + E2E; 'visual' runs Linux visual check)"
+        description: "Pytest marker to run ('default' runs CI-safe headless API layer; select 'all' for full pyramid)"
         required: false
         default: "default"
         type: choice
@@ -60,11 +60,15 @@ jobs:
 
       - name: Run Playwright multi-layer test suite
         run: |
-          if [ "${{ inputs.marker }}" != "" ] && [ "${{ inputs.marker }}" != "all" ] && [ "${{ inputs.marker }}" != "default" ]; then
+          if [ "${{ inputs.marker }}" = "all" ]; then
+            uv run pytest
+          elif [ "${{ inputs.marker }}" != "" ] && [ "${{ inputs.marker }}" != "default" ]; then
             uv run pytest -m "${{ inputs.marker }}"
           else
-            # Linux visual regression baseline is verified in Phase 6 (#32).
-            uv run pytest
+            # Public frontend (practicesoftwaretesting.com) is behind Cloudflare WAF, which returns
+            # HTTP 403 to GitHub Actions datacenter IPs. Run the CI-safe headless API layer by default;
+            # run full UI/E2E/Visual locally or via `docker compose run --rm 05-enterprise-multilayer`.
+            uv run pytest -m api
           fi
 
       - name: Upload failure artifacts (screenshots, videos, traces, visual diffs)

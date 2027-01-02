@@ -119,3 +119,5 @@ uv run --directory 05-enterprise-multilayer pytest -m visual --update-snapshots
 ```
 
 > **跨平台視覺回歸基準圖**：本專案已於 Phase 6（`#32`）透過 Linux Docker（`mcr.microsoft.com/playwright/python:v1.66.1-noble`）產生並驗證標準基準圖 `tests/visual/baselines/storefront_header.png`；建議使用 `docker compose run --rm 05-enterprise-multilayer` 執行視覺回歸，以消除 Windows / macOS 與 Linux CI 的字體渲染差異。
+>
+> **GitHub Actions CI 與 Cloudflare WAF 說明（80/20 實務取捨）**：公開示範前端 `practicesoftwaretesting.com` 受 Cloudflare WAF 保護，對雲端機房 IP（GitHub Actions Runner）會直接回傳 `HTTP 403 Forbidden`，而 `api.practicesoftwaretesting.com` 不受此限制。因此 CI Workflow（`05-enterprise-multilayer.yml` 與 `docker-verify.yml`）預設對 `05` 執行無頭 API 層（`-m api`）確保穩定綠燈；完整的 4 層金字塔（API + Mocked UI + E2E + Visual）請於本機 `uv` 或本機 `docker compose run --rm 05-enterprise-multilayer` 執行。

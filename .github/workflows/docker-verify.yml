@@ -44,6 +44,7 @@ jobs:
         service:
           - 01-feature-based
           - 02-classic-pom
+          - 04-bdd-pytest
           - 05-enterprise-multilayer
 
     steps:
@@ -57,9 +58,9 @@ jobs:
         if: matrix.service != '05-enterprise-multilayer'
         run: docker compose run --rm ${{ matrix.service }} -m "smoke or p0"
 
-      - name: Run full pyramid including Linux visual regression inside container
+      - name: Run headless API layer inside container (avoids Cloudflare 403 on CI datacenter IPs)
         if: matrix.service == '05-enterprise-multilayer'
-        run: docker compose run --rm 05-enterprise-multilayer
+        run: docker compose run --rm 05-enterprise-multilayer -m api
 
       - name: Upload container test failure artifacts
         if: failure()
