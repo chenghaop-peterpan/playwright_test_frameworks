@@ -1,5 +1,5 @@
-# Two-Stage Strategy & Golden Template Routing Policy
-version: "1.0"
+# Two-Stage Strategy & Golden Template Routing Policy (All 01-05 Blueprints Unlocked)
+version: "2.0"
 
 discovery_profiles:
   public-spa:
@@ -19,19 +19,34 @@ available_templates:
   01-feature-based:
     template_path: specs/templates/tier1_feature_based.py
     conftest_path: specs/templates/conftest_template.py
+    repo_blueprint: ../01-feature-based
     complexity: simple
   02-classic-pom:
     template_path: specs/templates/tier2_pom_auth.py
     conftest_path: specs/templates/conftest_template.py
+    repo_blueprint: ../02-classic-pom
+    complexity: complex
+  03-vertical-slice:
+    template_path: specs/templates/tier2_pom_auth.py
+    conftest_path: specs/templates/conftest_template.py
+    repo_blueprint: ../03-vertical-slice
+    complexity: complex
+  04-bdd-pytest:
+    template_path: specs/templates/tier2_pom_auth.py
+    conftest_path: specs/templates/conftest_template.py
+    repo_blueprint: ../04-bdd-pytest
+    complexity: complex
+  05-enterprise-multilayer:
+    template_path: specs/templates/tier2_pom_auth.py
+    conftest_path: specs/templates/conftest_template.py
+    repo_blueprint: ../05-enterprise-multilayer
     complexity: complex
 
+# Graceful fallback map used when a custom or unbuilt future blueprint is requested
 fallback_map:
-  03-vertical-slice:
-    fallback_to: 02-classic-pom
-    upgrade_note: "Target architecture 03-vertical-slice is not yet implemented in this repo; degraded to tier2_pom_auth. Upgrade to modules/<domain>/ slices once multi-agent parallel development scales."
-  05-enterprise-multilayer:
-    fallback_to: 02-classic-pom
-    upgrade_note: "Target architecture 05-enterprise-multilayer is not yet implemented in this repo; degraded to tier2_pom_auth with recommended API health checks. Upgrade to API + Route Mock + E2E pyramid once 05 is ready."
+  06-distributed-grid:
+    fallback_to: 05-enterprise-multilayer
+    upgrade_note: "Target architecture 06-distributed-grid is not yet available; degraded to 05-enterprise-multilayer."
 
 # Evaluated strictly in top-to-bottom priority order
 rules:
@@ -46,12 +61,12 @@ rules:
         - unauthenticated_auth_wall
 
   - name: api-plus-e2e
-    description: "Multi-layer strategy for API-heavy web apps; push contract checks to API layer and keep E2E lean."
+    description: "Multi-layer pyramid strategy for API-heavy web apps; push contract checks to API/Mock layers and keep E2E lean."
     target_template: 05-enterprise-multilayer
-    smoke_budget: "2-4 core routes + API health check"
+    smoke_budget: "2-4 core routes + headless API health check"
     essential_budget: "1-3 core E2E journeys"
     when:
-      api_endpoints_count_gte: 5
+      api_endpoints_count_gte: 4
 
   - name: modular-vertical-slice
     description: "Domain-sliced strategy for multi-module admin/ERP dashboards suited for small-team + multi-agent work."
