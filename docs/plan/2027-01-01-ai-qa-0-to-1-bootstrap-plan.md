@@ -71,10 +71,10 @@ flowchart TD
 - [x] **Step 4**：升級根目錄 [`README.md`](../../README.md) 整合 0→1 引擎大架構與 Phase 8 Skill 化 Roadmap
 - [x] **Step 5**：於 `01-feature-based` 跑通最小閉環（產出 `sut-map.md` 範本、補齊 `p0`/`p1`/`p2` Marker、修正 `test_open_todomvc.py`、完成剩餘 4 個練習測試並全數通過 `uv run pytest`）
 - [x] **Step 6（Docs-First 奠基）**：完成 `Autonomous QA Onboarding Agent` 規格書與開源生態差異化定位（[`2027-01-01-autonomous-qa-onboarding-agent-spec.md`](./2027-01-01-autonomous-qa-onboarding-agent-spec.md)），並建立 `qa-onboarding-agent/specs/` 雙模式 YAML 模型／策略路由與黃金範本骨架
-- [ ] **Step 7（👉 主線 1 — 先完善 `01`～`05` 框架並同步補齊 Test Strategy）**：
+- [x] **Step 7（主線 1 完成 — `01`～`05` 五套測試框架完備並同步定稿 Test Strategy）**：
   - [x] `02-classic-pom`（SauceDemo）→ 同步補齊 POM / `storage_state` / SPA 404 Fallback 實戰策略
   - [x] `03-vertical-slice`（OrangeHRM）→ 已補齊垂直切片、共享 DB 抗污染與慢速 SPA 實戰策略
   - [x] `04-bdd-pytest`（SauceDemo BDD）→ 已完成 Gherkin BDD + POM 並補齊導入取捨策略
-  - [ ] `05-enterprise-multilayer`（Practice Software Testing）→ 👉 Next Up：定稿完整測試金字塔（API / Mock / E2E / Visual / Faker）策略
-- [ ] **Step 8（容器化一致驗證）**：完成 Phase 6～7 Docker 容器化與 Linux 視覺回歸一致性驗證
+  - [x] `05-enterprise-multilayer`（Practice Software Testing）→ 已完成 4 層測試金字塔並定稿完整策略
+- [ ] **Step 8（👉 Next Up — 容器化一致驗證）**：完成 Phase 6～7 Docker 容器化與 Linux 視覺回歸一致性驗證
 - [ ] **Step 9（主線 2 — 補上完整 CUJ：`Start → End` 自動化導入流程）**：於 Phase 8 實作 `qa-onboarding-agent/tools/explorer.py`、`tools/router.py` 與 `skills/qa-onboarding/SKILL.md`，直接對接完備的 `01`～`05` 黃金範本，從 Start（Target URL）到 End（CI-Ready 交付）跑通 4 站端對端 CUJ 驗收

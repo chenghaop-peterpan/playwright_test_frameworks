@@ -1,0 +1,79 @@
+name: 05 - Enterprise Multi-Layer (Practice Software Testing)
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "05-enterprise-multilayer/**"
+      - ".github/workflows/05-enterprise-multilayer.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "05-enterprise-multilayer/**"
+      - ".github/workflows/05-enterprise-multilayer.yml"
+  workflow_dispatch:
+    inputs:
+      marker:
+        description: "Pytest marker to run ('default' runs API + UI + E2E; 'visual' runs Linux visual check)"
+        required: false
+        default: "default"
+        type: choice
+        options:
+          - default
+          - all
+          - smoke
+          - p0
+          - api
+          - ui
+          - e2e
+          - visual
+          - regression
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Playwright Multi-Layer Pyramid (Chromium)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: 05-enterprise-multilayer
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install uv and cache dependencies
+        uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+          cache-dependency-glob: "05-enterprise-multilayer/uv.lock"
+
+      - name: Sync isolated Python environment
+        run: uv sync --frozen
+
+      - name: Install Playwright Chromium and OS dependencies
+        run: uv run playwright install --with-deps chromium
+
+      - name: Run Playwright multi-layer test suite
+        run: |
+          if [ "${{ inputs.marker }}" = "all" ]; then
+            uv run pytest
+          elif [ "${{ inputs.marker }}" != "" ] && [ "${{ inputs.marker }}" != "default" ]; then
+            uv run pytest -m "${{ inputs.marker }}"
+          else
+            # Linux Docker visual regression baselines are finalized in Phase 6 (#32).
+            uv run pytest -m "not visual"
+          fi
+
+      - name: Upload failure artifacts (screenshots, videos, traces, visual diffs)
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: 05-enterprise-multilayer-test-results
+          path: 05-enterprise-multilayer/test-results/
+          if-no-files-found: ignore
+          retention-days: 7

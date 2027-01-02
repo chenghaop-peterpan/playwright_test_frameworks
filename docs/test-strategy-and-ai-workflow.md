@@ -134,6 +134,11 @@ Agent 讀取 `sut-map.md` 後，輸出「**架構選型建議**」與「**待審
   - **BDD 導入取捨明確化**：與 `02-classic-pom` 同站對比驗證——BDD 的價值在跨職能活文件（PM / BA 直接審閱 `.feature`）；若團隊無非技術讀者，多維護一層 `step_defs/` 膠水碼會增加成本，應優先選用 `02` 或 `03`。
   - **Gherkin Tag 與 `--strict-markers` 整合**：`.feature` 內標記的 `@smoke`、`@p0`、`@p1` 會直接轉為 Pytest Markers 並受 `--strict-markers` 檢查，讓 BDD 套件也能無縫接軌三層執行閘門。
   - **薄層 Step Definitions + `pytest_bdd_step_error` Hook**：嚴格禁止在 Step Definitions 塞入裸定位器，並於 `conftest.py` 掛上 `pytest_bdd_step_error` 印出 `Feature / Scenario / Step` 脈絡以加速除錯。
+- **Phase 5（`05-enterprise-multilayer` / Practice Software Testing）實戰回饋（測試金字塔定稿）**：
+  - **跨 Origin `page.route()` 必帶 CORS 標頭**：前後端分屬不同子網域（`practicesoftwaretesting.com` vs. `api.practicesoftwaretesting.com`）時，Mock 回應須明確帶入 `access-control-allow-origin: *`，否則瀏覽器會因 CORS 攔截假資料。
+  - **智慧健康監聽區分「真 5xx」與「刻意 Mock 500」**：在 `conftest` / Fixture 依據 `@pytest.mark.ui` 判斷是否為刻意注入 `500` 的容錯測試——對非預期 `5xx` 嚴格失敗，對 Mock 500 測試則改為專注把關「零未捕獲 JS `pageerror`」。
+  - **API 真值驅動精簡 E2E + `Faker` 無碰撞工廠**：E2E 不再寫死商品名稱與價格，先由 `APIRequestContext` 取即時真值再驗證 UI 詳情一致性；並以 `pydantic-settings` 管控多環境參數。
+  - **視覺回歸基準圖穩定化**：鎖定 Viewport（`1280x720`）、停用動畫（`animations="disabled"`）、Mock 背景商品防版面高度漂移，並保留 `--update-snapshots` 機制留待 Phase 6 Docker Linux 環境統一基準。
 
 ---
 

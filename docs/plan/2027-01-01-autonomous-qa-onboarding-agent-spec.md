@@ -163,12 +163,12 @@ qa-onboarding-agent/
 > **策略調整說明**：與其在 `02`～`05` 尚未建置前硬寫過渡降級程式碼，本專案改採**「先逐一打通 `01`～`05` 測試框架並在實作過程中持續回饋補齊 Test Strategy → 再於 Phase 8 一次補上完整 CUJ（Start → End）導入管線」**，讓最終串接時可直接掛載全部 5 套經過實戰驗證的黃金範本。
 
 - [x] **Phase 1 & 1.5（已完成）**：`01-feature-based` 最小閉環、跨專案策略指南、`AGENTS.md`、本規格書與 `qa-onboarding-agent/specs/` 雙模式 YAML 路由設定
-- [ ] **Phase 2 ~ 5（👉 當前主線：完善 `01`～`05` 框架並同步迭代補齊 Test Strategy）**：
+- [x] **Phase 2 ~ 5（已完成 — `01`～`05` 五套測試框架完備並同步定稿 Test Strategy）**：
   - [x] `02-classic-pom`（SauceDemo）→ 已補齊 POM / `storage_state` / SPA 404 Fallback 策略並校準 `tier2_pom_auth.py`
   - [x] `03-vertical-slice`（OrangeHRM）→ 已完成多模組垂直切片實戰並補齊策略回饋
   - [x] `04-bdd-pytest`（SauceDemo BDD）→ 已完成 Gherkin BDD + POM 實戰並補齊跨職能取捨策略
-  - [ ] `05-enterprise-multilayer`（Practice Software Testing）→ 👉 Next Up：定稿完整測試金字塔策略並建立 `05` 黃金範本
-- [ ] **Phase 6 ~ 7（容器化與跨平台驗證）**：完成 Docker 隔離執行與 Linux 視覺回歸基準驗證
+  - [x] `05-enterprise-multilayer`（Practice Software Testing）→ 已完成 4 層測試金字塔並定稿完整策略
+- [ ] **Phase 6 ~ 7（👉 Next Up — 容器化與跨平台驗證）**：完成 Docker 隔離執行與 Linux 視覺回歸基準驗證
 - [ ] **Phase 8（補上完整 CUJ：`Start → End` 自動化導入引擎）**：
   - [ ] 實作 `tools/explorer.py`（Stage 0–1 探勘）與 `tools/router.py`（Stage 2a 路由，直接支援完整 `01`～`05` 模板）
   - [ ] 實作 `skills/qa-onboarding/SKILL.md`（編排 Start → Stage 0 → 1 → 2 HITL → 3 → 4 → End 完整 CUJ）

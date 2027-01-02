@@ -45,7 +45,7 @@ flowchart LR
 | `02` | **Classic POM + Fixtures**<br/>([02-classic-pom](./02-classic-pom/)) | [SauceDemo](https://www.saucedemo.com) | 標準 Page Object Model、可重用 UI Component、`conftest.py` 注入、`storage_state` 登入態復用 | `pytest`, `pytest-playwright` | 中型電商/SaaS 專案、多頁面共用元件、需加速登入流程 | ✅ Completed |
 | `03` | **Vertical Slice / DDD**<br/>([03-vertical-slice](./03-vertical-slice/)) | [OrangeHRM Demo](https://opensource-demo.orangehrmlive.com) | 依業務領域（Auth / PIM / Leave）高內聚封裝 Page、Test 與 Data，透過 `pytest_plugins` 載入共用 Fixture | `pytest`, `pytest-playwright` | 多團隊協作、小團隊＋多 Agent 並行、大型模組化後台系統（ERP / HRM / CRM） | ✅ Completed |
 | `04` | **BDD (pytest-bdd)**<br/>([04-bdd-pytest](./04-bdd-pytest/)) | [SauceDemo](https://www.saucedemo.com) | Gherkin `.feature` 活文件（Living Documentation）、Step Definitions 與底層 POM 分離 | `pytest`, `pytest-playwright`, `pytest-bdd` | 需與 PM / QA / 非技術利害關係人對齊驗收標準（ATDD / BDD） | ✅ Completed |
-| `05` | **Enterprise Multi-Layer**<br/>([05-enterprise-multilayer](./05-enterprise-multilayer/)) | [Practice Software Testing](https://practicesoftwaretesting.com) & [REST API](https://api.practicesoftwaretesting.com) | 完整測試金字塔：API (`APIRequestContext`)、Mocked UI (`page.route`)、E2E、Visual Regression、多環境設定與 Faker 動態資料工廠 | `pytest`, `pytest-playwright`, `pydantic-settings`, `faker` | 企業級產品、高頻 CI/CD、需要前後端解耦測試與視覺回歸保護 | 🚧 Planned |
+| `05` | **Enterprise Multi-Layer**<br/>([05-enterprise-multilayer](./05-enterprise-multilayer/)) | [Practice Software Testing](https://practicesoftwaretesting.com) & [REST API](https://api.practicesoftwaretesting.com) | 完整測試金字塔：API (`APIRequestContext`)、Mocked UI (`page.route`)、E2E、Visual Regression、多環境設定與 Faker 動態資料工廠 | `pytest`, `pytest-playwright`, `pydantic-settings`, `faker`, `pillow` | 企業級產品、高頻 CI/CD、需要前後端解耦測試與視覺回歸保護 | ✅ Completed |
 
 ---
 
@@ -273,7 +273,7 @@ uv run pytest -k "login"
 | **路徑** | `uv run pytest tests/todo/` | 單純執行指定資料夾或檔案內的全部測試 |
 
 > **關於 `05-enterprise-multilayer` 視覺回歸（Visual Regression）Baseline**：
-> 首次於本機或新作業系統環境執行 `tests/visual/` 時，需先產生截圖基準（Baseline），後續比對才會以該基準圖驗證（實際參數與指令將於 Phase 5 實作完成後補充於此與子專案 README）。
+> 首次於本機或新作業系統／Docker 環境執行 `tests/visual/` 時，請執行 `uv run --directory 05-enterprise-multilayer pytest -m visual --update-snapshots` 產生基準圖（Baseline），後續直接執行 `uv run --directory 05-enterprise-multilayer pytest -m visual` 即會自動比對像素差異並於失敗時輸出 `-diff.png`。
 
 ---
 
@@ -396,20 +396,20 @@ flowchart LR
 - [x] **#24** `add(.github/workflows) : add path-filtered CI workflow for 04-bdd-pytest`
   - 檔案：`.github/workflows/04-bdd-pytest.yml`
 
-### Phase 5: `05-enterprise-multilayer` — Practice Software Testing 👉 **Next Up**
-- [ ] **#25** `add(05-enterprise-multilayer) : scaffold uv project with pydantic-settings and Faker data factory`
+### Phase 5: `05-enterprise-multilayer` — Practice Software Testing
+- [x] **#25** `add(05-enterprise-multilayer) : scaffold uv project with pydantic-settings and Faker data factory`
   - 檔案：`pyproject.toml`, `uv.lock`, `.python-version`, `sut-map.md`, `config/settings.py`, `config/.env.example`, `config/.env.dev`, `test_data/user_factory.py`
-- [ ] **#26** `add(05-enterprise-multilayer) : add core API clients, page objects, and layered fixtures`
-  - 檔案：`core/api_clients/*`, `core/pages/home_page.py`, `core/components/*`, `core/fixtures/*`, `tests/conftest.py`
-- [ ] **#27** `add(05-enterprise-multilayer) : add headless API tests and route-mocked UI tests`
+- [x] **#26** `add(05-enterprise-multilayer) : add core API clients, page objects, and layered fixtures`
+  - 檔案：`core/api_clients/*`, `core/pages/home_page.py`, `core/components/*`, `core/fixtures/*`, `core/utils/visual_diff.py`, `tests/conftest.py`
+- [x] **#27** `add(05-enterprise-multilayer) : add headless API tests and route-mocked UI tests`
   - 檔案：`tests/api/*`, `tests/ui/*`
-- [ ] **#28** `add(05-enterprise-multilayer) : add E2E happy path and visual regression tests`
-  - 檔案：`tests/e2e/*`, `tests/visual/*`
-  - 驗證：`uv sync && uv run pytest` 全數通過；同步定稿 `docs/test-strategy-and-ai-workflow.md`（完整測試金字塔：API / Mock / E2E / Visual 與動態資料策略）
-- [ ] **#29** `add(.github/workflows) : add path-filtered CI workflow for 05-enterprise-multilayer`
+- [x] **#28** `add(05-enterprise-multilayer) : add E2E happy path and visual regression tests`
+  - 檔案：`tests/e2e/*`, `tests/visual/*`, `README.md`
+  - 驗證：`uv run --directory 05-enterprise-multilayer pytest` 全數通過（9 passed）；同步定稿 `docs/test-strategy-and-ai-workflow.md`（完整測試金字塔實戰策略）
+- [x] **#29** `add(.github/workflows) : add path-filtered CI workflow for 05-enterprise-multilayer`
   - 檔案：`.github/workflows/05-enterprise-multilayer.yml`
 
-### Phase 6: Docker Containerization（容器化部署與跨平台一致性）
+### Phase 6: Docker Containerization（容器化部署與跨平台一致性）👉 **Next Up**
 - [ ] **#30** `add(root) : add .dockerignore and parameterized Playwright + uv Dockerfile`
   - 檔案：`.dockerignore`, `Dockerfile`（基於 `mcr.microsoft.com/playwright/python` + `uv sync --frozen`，依 `ARG PROJECT_DIR` 獨立建置）
 - [ ] **#31** `add(root) : add docker-compose.yml with isolated services for 01 to 05`
