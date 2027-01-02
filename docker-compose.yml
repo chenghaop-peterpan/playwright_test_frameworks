@@ -1,0 +1,56 @@
+x-playwright-service: &playwright-service
+  ipc: host
+  shm_size: "2gb"
+  init: true
+
+services:
+  01-feature-based:
+    <<: *playwright-service
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        PROJECT_DIR: 01-feature-based
+    volumes:
+      - ./01-feature-based/test-results:/workspace/01-feature-based/test-results
+
+  02-classic-pom:
+    <<: *playwright-service
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        PROJECT_DIR: 02-classic-pom
+    volumes:
+      - ./02-classic-pom/test-results:/workspace/02-classic-pom/test-results
+
+  03-vertical-slice:
+    <<: *playwright-service
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        PROJECT_DIR: 03-vertical-slice
+    volumes:
+      - ./03-vertical-slice/test-results:/workspace/03-vertical-slice/test-results
+
+  04-bdd-pytest:
+    <<: *playwright-service
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        PROJECT_DIR: 04-bdd-pytest
+    volumes:
+      - ./04-bdd-pytest/test-results:/workspace/04-bdd-pytest/test-results
+
+  05-enterprise-multilayer:
+    <<: *playwright-service
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        PROJECT_DIR: 05-enterprise-multilayer
+    volumes:
+      - ./05-enterprise-multilayer/test-results:/workspace/05-enterprise-multilayer/test-results
+      - ./05-enterprise-multilayer/tests/visual/baselines:/workspace/05-enterprise-multilayer/tests/visual/baselines
