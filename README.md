@@ -1,5 +1,10 @@
 # Playwright Architecture Patterns (Python)
 
+[![Daily Test Report](https://github.com/chenghaop-peterpan/playwright_test_frameworks/actions/workflows/daily-report.yml/badge.svg)](https://github.com/chenghaop-peterpan/playwright_test_frameworks/actions/workflows/daily-report.yml)
+[![Live Test Dashboard](https://img.shields.io/badge/Live_Daily_Report-GitHub_Pages-2563eb?logo=githubpages&logoColor=white)](https://chenghaop-peterpan.github.io/playwright_test_frameworks/)
+
+> 📊 **每日自動化測試日報（Live Dashboard）**：[**https://chenghaop-peterpan.github.io/playwright_test_frameworks/**](https://chenghaop-peterpan.github.io/playwright_test_frameworks/)（每天台北時間 `08:00` 自動執行 `01` ~ `05` 與 `qa-onboarding-agent`，含 Summary 總覽、各子專案 Tabs 與近 30 天歷史趨勢）
+
 本專案同時承載兩大核心定位：
 1. **Playwright (Python) 自動化測試架構演進參考**：完整示範 5 種業界常見的測試框架設計模式——從極簡的 Feature-Based 測試腳本，一路演進至具備測試金字塔與多環境設定的企業級多層測試平台。
 2. **AI QA 0 → 1 快速部署引擎的「架構模板庫與實戰考場」**：為「小團隊 + AI Agent 員工」提供統一的測試策略、執行護欄與可選架構模板（`01` ~ `05`），目標是在面對任意未知待測系統（SUT）時，能於**數小時內完成從 0 → 1 的自動化測試系統建置與部署**。
@@ -323,7 +328,7 @@ uv run --no-project python -m unittest discover -s scripts -p "test_*.py" -v
 #### 首次啟用 GitHub Pages（一次性設定）
 1. 至 GitHub Actions 手動觸發一次 **`Daily Test Report (GitHub Pages)`**（`workflow_dispatch`），Workflow 會自動建立並推送 `gh-pages` 分支。
 2. 進入 Repo **Settings → Pages → Build and deployment**，Source 選擇 **Deploy from a branch** → Branch 選 **`gh-pages`**、資料夾選 **`/ (root)`** → 按 **Save**。
-3. 完成後即可透過 `https://<username>.github.io/<repo>/` 隨時查看最新報告與過去 30 天歷史日報。
+3. 完成後即可透過 [**https://chenghaop-peterpan.github.io/playwright_test_frameworks/**](https://chenghaop-peterpan.github.io/playwright_test_frameworks/) 隨時查看最新報告與過去 30 天歷史日報。
 
 - **Summary Tab**：彙總所有子專案 KPI（通過率、Pass / Fail / XFail / Skip、總耗時）、各專案狀態總表（點擊任一列直達該專案 Tab）、失敗快篩區與 **Daily Report History & Trend**（30 天通過率長條圖＋日期切換器）。
 - **各子專案 Tab**：提供 `All / Failed / Passed / XFail` 過濾器、即時搜尋、展開查看 Traceback／stdout、內嵌失敗截圖與 `05` Visual Diff 縮圖（點擊放大）、Playwright Trace Viewer 一鍵複製指令，以及 `qa-onboarding-agent/workspace/` Markdown 報告預覽。
