@@ -127,6 +127,8 @@ playwright-architecture-patterns/
 ├── 04-bdd-pytest/               # Gherkin BDD + POM (SauceDemo)
 ├── 05-enterprise-multilayer/    # 企業級多層測試平台 (Practice Software Testing)
 ├── qa-onboarding-agent/         # Autonomous QA Onboarding Agent（0→1 探勘 CLI、YAML 路由與 Skill）
+├── scripts/
+│   └── build_report.py          # 零依賴分頁式 HTML 測試報告彙整腳本（輸出 reports/index.html）
 ├── AGENTS.md                    # 給 AI Agent 員工的硬性執行護欄
 ├── Dockerfile                   # 參數化 Playwright + uv 隔離映像（依 ARG PROJECT_DIR 建置）
 ├── docker-compose.yml           # 01 ~ 05 與 qa-onboarding-agent 獨立容器服務（含 ipc: host / shm_size / Volume 掛載）
@@ -295,6 +297,36 @@ Playwright 本身已透過 Trace、截圖與錄影自動記錄 UI 操作細節�
 | **4** | Python 標準 `logging` + Pytest 擷取 | 環境資訊、Faker 動態資料 ID、無頭 API 請求/狀態碼/耗時 | `02` ~ `05` |
 
 👉 完整設定範本（`pyproject.toml` / `pytest.ini`、`conftest.py` 瀏覽器監聽、資安機密紅線、`pytest-xdist` 平行執行避坑與 Do's & Don'ts），請見專章文件：[**docs/logging-best-practices.md**](./docs/logging-best-practices.md)。
+
+### 統一分頁式 HTML 測試報告儀表板（Summary + Tabs + GitHub Pages 每日日報）
+
+各子專案（`01` ~ `05` 與 `qa-onboarding-agent`）已預設透過 Pytest 內建 `--junitxml=test-results/junit.xml` 輸出標準化結果（**零新增相依套件**），並共用同一套純標準庫彙整腳本 [`scripts/build_report.py`](./scripts/build_report.py)，同時支援**線上每日日報**與**本機免伺服器開啟**：
+
+| 瀏覽方式 | 適用情境 | 觸發 / 操作方式 | 需不需要起 Local Server / Docker？ |
+| :--- | :--- | :--- | :---: |
+| **GitHub Pages 每日日報** | 每日定時健檢＋近 30 天歷史趨勢回溯 | [`.github/workflows/daily-report.yml`](./.github/workflows/daily-report.yml)（每天台北時間 `08:00` 自動跑完 6 個子專案並發布至 `gh-pages`） | ❌ 完全不需要 |
+| **本機直接開啟 HTML** | 日常開發／除錯快速檢視 | `uv run --no-project python scripts/build_report.py --open` | ❌ 不需要（雙擊 `file://` 即看） |
+| **Docker 容器執行** | 驗證 `05` Linux 視覺回歸基準圖 | `docker compose run --rm <service>` 後執行同一支彙整腳本 | 僅執行容器測試時需要 |
+
+#### 本機操作指令
+```bash
+# 1. 產出單檔分頁式報告並以預設瀏覽器開啟（reports/index.html）
+uv run --no-project python scripts/build_report.py --open
+
+# 2. 本機預覽 GitHub Pages 站點模式（含 history/YYYY-MM-DD/ 每日快照與 30 天趨勢圖）
+uv run --no-project python scripts/build_report.py --site-dir reports/site-preview --open
+
+# 3. 執行報告彙整腳本離線單元測試
+uv run --no-project python -m unittest discover -s scripts -p "test_*.py" -v
+```
+
+#### 首次啟用 GitHub Pages（一次性設定）
+1. 至 GitHub Actions 手動觸發一次 **`Daily Test Report (GitHub Pages)`**（`workflow_dispatch`），Workflow 會自動建立並推送 `gh-pages` 分支。
+2. 進入 Repo **Settings → Pages → Build and deployment**，Source 選擇 **Deploy from a branch** → Branch 選 **`gh-pages`**、資料夾選 **`/ (root)`** → 按 **Save**。
+3. 完成後即可透過 `https://<username>.github.io/<repo>/` 隨時查看最新報告與過去 30 天歷史日報。
+
+- **Summary Tab**：彙總所有子專案 KPI（通過率、Pass / Fail / XFail / Skip、總耗時）、各專案狀態總表（點擊任一列直達該專案 Tab）、失敗快篩區與 **Daily Report History & Trend**（30 天通過率長條圖＋日期切換器）。
+- **各子專案 Tab**：提供 `All / Failed / Passed / XFail` 過濾器、即時搜尋、展開查看 Traceback／stdout、內嵌失敗截圖與 `05` Visual Diff 縮圖（點擊放大）、Playwright Trace Viewer 一鍵複製指令，以及 `qa-onboarding-agent/workspace/` Markdown 報告預覽。
 
 ---
 

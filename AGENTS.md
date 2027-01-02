@@ -16,7 +16,7 @@
    # 方式二：從 Monorepo 根目錄直接指定子專案
    uv run --directory 02-classic-pom pytest
    ```
-3. **禁止提交暫存與執行產物**：不得將 `.venv/`、`test-results/`、`.auth/`、`.pytest_cache/` 或含真實機密的 `.env` 納入版控。
+3. **禁止提交暫存與執行產物**：不得將 `.venv/`、`test-results/`、`reports/`、`.auth/`、`.pytest_cache/` 或含真實機密的 `.env` 納入版控。
 
 ---
 

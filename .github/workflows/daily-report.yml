@@ -1,0 +1,169 @@
+name: Daily Test Report (GitHub Pages)
+
+on:
+  schedule:
+    # Daily at 00:00 UTC (08:00 Asia/Taipei UTC+8)
+    - cron: "0 0 * * *"
+  workflow_dispatch:
+    inputs:
+      scope:
+        description: "Test scope across all 6 subprojects"
+        required: false
+        default: "ci-safe"
+        type: choice
+        options:
+          - ci-safe
+          - smoke-only
+
+concurrency:
+  group: daily-test-report
+  cancel-in-progress: false
+
+jobs:
+  run-suites:
+    name: Run (${{ matrix.project }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - project: 01-feature-based
+            ci_safe_args: ""
+            smoke_args: '-m "smoke or p0"'
+            needs_browser: true
+          - project: 02-classic-pom
+            ci_safe_args: ""
+            smoke_args: '-m "smoke or p0"'
+            needs_browser: true
+          - project: 03-vertical-slice
+            ci_safe_args: ""
+            smoke_args: '-m "smoke or p0"'
+            needs_browser: true
+          - project: 04-bdd-pytest
+            ci_safe_args: ""
+            smoke_args: '-m "smoke or p0"'
+            needs_browser: true
+          - project: 05-enterprise-multilayer
+            # Public frontend is behind Cloudflare WAF (403 on Azure datacenter IPs);
+            # run headless API contract layer by default on GitHub Actions.
+            ci_safe_args: "-m api"
+            smoke_args: "-m api"
+            needs_browser: false
+          - project: qa-onboarding-agent
+            ci_safe_args: ""
+            smoke_args: '-m "unit or smoke"'
+            needs_browser: true
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install uv and cache dependencies
+        uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+          cache-dependency-glob: "${{ matrix.project }}/uv.lock"
+
+      - name: Sync isolated Python environment
+        working-directory: ${{ matrix.project }}
+        run: uv sync --frozen
+
+      - name: Install Playwright Chromium and OS dependencies
+        if: matrix.needs_browser
+        working-directory: ${{ matrix.project }}
+        run: uv run playwright install --with-deps chromium
+
+      - name: Run pytest suite (continue-on-error so daily report always publishes)
+        id: pytest
+        continue-on-error: true
+        working-directory: ${{ matrix.project }}
+        run: |
+          if [ "${{ inputs.scope }}" = "smoke-only" ]; then
+            uv run pytest ${{ matrix.smoke_args }}
+          else
+            uv run pytest ${{ matrix.ci_safe_args }}
+          fi
+
+      - name: Upload subproject test-results (JUnit XML + failure artifacts)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: daily-results-${{ matrix.project }}
+          path: ${{ matrix.project }}/test-results/
+          if-no-files-found: ignore
+          retention-days: 3
+
+  publish-pages:
+    name: Aggregate & Publish GitHub Pages
+    needs: run-suites
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+
+    steps:
+      - name: Checkout main repository
+        uses: actions/checkout@v4
+
+      - name: Download all subproject test results
+        uses: actions/download-artifact@v4
+        with:
+          pattern: daily-results-*
+          path: _downloaded_results
+
+      - name: Stage downloaded test-results into each subproject folder
+        run: |
+          for dir in _downloaded_results/daily-results-*; do
+            [ -d "$dir" ] || continue
+            project="${dir#_downloaded_results/daily-results-}"
+            mkdir -p "${project}/test-results"
+            cp -R "${dir}/." "${project}/test-results/"
+          done
+
+      - name: Checkout gh-pages history into _site (create orphan branch on first run)
+        run: |
+          if git ls-remote --exit-code --heads origin gh-pages >/dev/null 2>&1; then
+            git clone --depth 1 --branch gh-pages "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" _site
+          else
+            mkdir -p _site
+            git -C _site init -b gh-pages
+            git -C _site remote add origin "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          fi
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build latest dashboard, daily snapshot, and 30-day rolling trend
+        run: |
+          OWNER="${GITHUB_REPOSITORY%%/*}"
+          REPO="${GITHUB_REPOSITORY#*/}"
+          PAGES_URL="https://${OWNER,,}.github.io/${REPO}/"
+          RUN_URL="${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
+
+          python3 scripts/build_report.py \
+            --site-dir _site \
+            --retention-days 30 \
+            --run-url "${RUN_URL}" \
+            --pages-url "${PAGES_URL}" \
+            --markdown-summary "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload combined HTML site artifact (backup)
+        uses: actions/upload-artifact@v4
+        with:
+          name: daily-html-report-site
+          path: _site/index.html
+          retention-days: 7
+
+      - name: Commit and push updated report site to gh-pages branch
+        run: |
+          cd _site
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "No changes to publish."
+          else
+            git commit -m "chore(report) : publish daily test report ($(TZ=Asia/Taipei date +%Y-%m-%d))"
+            git push origin gh-pages
+          fi

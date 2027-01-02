@@ -20,6 +20,7 @@ addopts = [
     "--tracing=retain-on-failure",
     "--video=retain-on-failure",
     "--output=test-results",
+    "--junitxml=test-results/junit.xml",
     "-v",
     "--tb=short",
     "-ra",
@@ -27,6 +28,8 @@ addopts = [
     "--strict-markers",
     "--strict-config",
 ]
+junit_family = "xunit2"
+junit_logging = "out-err"
 markers = [
     "smoke: Fast sanity gate verifying API and UI availability",
     "regression: Full multi-layer regression coverage",
