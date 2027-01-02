@@ -1,0 +1,71 @@
+name: Dockerized Playwright Verification
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "Dockerfile"
+      - ".dockerignore"
+      - "docker-compose.yml"
+      - ".github/workflows/docker-verify.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "Dockerfile"
+      - ".dockerignore"
+      - "docker-compose.yml"
+      - ".github/workflows/docker-verify.yml"
+  workflow_dispatch:
+    inputs:
+      service:
+        description: "Docker Compose service to verify"
+        required: false
+        default: "05-enterprise-multilayer"
+        type: choice
+        options:
+          - 01-feature-based
+          - 02-classic-pom
+          - 03-vertical-slice
+          - 04-bdd-pytest
+          - 05-enterprise-multilayer
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  docker-verify:
+    name: Docker Compose (${{ matrix.service }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        service:
+          - 01-feature-based
+          - 02-classic-pom
+          - 05-enterprise-multilayer
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Build isolated Playwright Docker image
+        run: docker compose build ${{ matrix.service }}
+
+      - name: Run Gate 1 smoke/p0 tests inside Linux container
+        if: matrix.service != '05-enterprise-multilayer'
+        run: docker compose run --rm ${{ matrix.service }} -m "smoke or p0"
+
+      - name: Run full pyramid including Linux visual regression inside container
+        if: matrix.service == '05-enterprise-multilayer'
+        run: docker compose run --rm 05-enterprise-multilayer
+
+      - name: Upload container test failure artifacts
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: docker-${{ matrix.service }}-test-results
+          path: ${{ matrix.service }}/test-results/
+          if-no-files-found: ignore
+          retention-days: 7
