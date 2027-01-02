@@ -1,0 +1,47 @@
+[project]
+name = "playwright-05-enterprise-multilayer"
+version = "0.1.0"
+description = "Enterprise multi-layer Playwright (Python) test pyramid targeting Practice Software Testing (API + Mocked UI + E2E + Visual)"
+requires-python = ">=3.11"
+dependencies = [
+    "faker>=35.0.0",
+    "pillow>=11.0.0",
+    "pydantic-settings>=2.7.0",
+    "pytest>=8.3.0",
+    "pytest-playwright>=0.6.2",
+]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+addopts = [
+    "--screenshot=only-on-failure",
+    "--full-page-screenshot",
+    "--tracing=retain-on-failure",
+    "--video=retain-on-failure",
+    "--output=test-results",
+    "-v",
+    "--tb=short",
+    "-ra",
+    "--durations=5",
+    "--strict-markers",
+    "--strict-config",
+]
+markers = [
+    "smoke: Fast sanity gate verifying API and UI availability",
+    "regression: Full multi-layer regression coverage",
+    "p0: Release-blocking critical flows",
+    "p1: High-priority feature and error-handling flows",
+    "p2: Secondary and visual regression checks",
+    "api: Headless REST API contract and state tests (APIRequestContext)",
+    "ui: Route-mocked UI state tests (page.route)",
+    "e2e: Lean end-to-end critical user journeys",
+    "visual: Visual regression screenshot comparisons",
+    "slow: Long-running tests excluded from fast PR runs",
+]
+filterwarnings = [
+    "ignore:Session-scoped fixtures defined as instance methods are deprecated:pytest.PytestRemovedIn10Warning",
+]
+log_level = "INFO"
+log_format = "%(asctime)s [%(levelname)8s] %(name)s:%(filename)s:%(lineno)d - %(message)s"
+log_date_format = "%H:%M:%S"
