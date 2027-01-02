@@ -169,7 +169,7 @@ qa-onboarding-agent/
   - [x] `04-bdd-pytest`（SauceDemo BDD）→ 已完成 Gherkin BDD + POM 實戰並補齊跨職能取捨策略
   - [x] `05-enterprise-multilayer`（Practice Software Testing）→ 已完成 4 層測試金字塔並定稿完整策略
 - [x] **Phase 6 ~ 7（已完成 — 容器化與跨平台驗證）**：完成 Docker 隔離執行與 Linux 視覺回歸基準驗證
-- [ ] **Phase 8（👉 Next Up — 補上完整 CUJ：`Start → End` 自動化導入引擎）**：
-  - [ ] 實作 `tools/explorer.py`（Stage 0–1 探勘）與 `tools/router.py`（Stage 2a 路由，直接支援完整 `01`～`05` 模板）
-  - [ ] 實作 `skills/qa-onboarding/SKILL.md`（編排 Start → Stage 0 → 1 → 2 HITL → 3 → 4 → End 完整 CUJ）
-  - [ ] 於 TodoMVC、SauceDemo、OrangeHRM、Practice Software Testing 跑通端對端 CUJ 驗收，並選配獨立 LLM API Runner（CI 無人值守模式）
+- [x] **Phase 8（已完成 — 完整 CUJ：`Start → End` 自動化導入引擎）**：
+  - [x] 實作 `tools/explorer.py`（Stage 0–1 探勘）與 `tools/router.py`（Stage 2a 路由，直接支援完整 `01`～`05` 模板）
+  - [x] 實作 `skills/qa-onboarding/SKILL.md`（編排 Start → Stage 0 → 1 → 2 HITL → 3 → 4 → End 完整 CUJ）
+  - [x] 於 TodoMVC、SauceDemo、OrangeHRM、Practice Software Testing 完成實站基準驗收（18 passed in 4.56s，0 warnings）

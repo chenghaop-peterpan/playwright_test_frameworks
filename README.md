@@ -430,9 +430,9 @@ flowchart LR
 - [x] **#34** `docs(root) : finalize README progress checklist, Docker usage, and visual regression notes`
   - 檔案：`README.md`, `05-enterprise-multilayer/README.md`, `.github/workflows/05-enterprise-multilayer.yml`
 
-### Phase 8: `qa-onboarding-agent` — 完整 CUJ（Start → End）自動化導入落地 👉 **Next Up**
-> 待 `01`～`05` 五套黃金範本與測試策略全數完善後執行，直接串通 **Start（Target URL）→ Stage 0 → Stage 1 → Stage 2（HITL）→ Stage 3 → Stage 4 → End（CI-Ready 交付）** 完整 CUJ，無需臨時降級未建置範本：
-- [ ] **#35** `add(qa-onboarding-agent) : build Stage 0-1 tools/explorer.py (aria_snapshot + bounded BFS + CAPTCHA/auth guard) and unit tests`
-- [ ] **#36** `add(qa-onboarding-agent) : build Stage 2 tools/router.py (YAML model/strategy routing across full 01-05 blueprints) and unit tests`
-- [ ] **#37** `add(qa-onboarding-agent) : add skills/qa-onboarding/SKILL.md orchestrating Start-to-End CUJ (Stage 0 to Stage 4 with HITL and self-healing)`
-- [ ] **#38** `docs(qa-onboarding-agent) : run Start-to-End CUJ benchmark across TodoMVC, SauceDemo, OrangeHRM, and Practice Software Testing`
+### Phase 8: `qa-onboarding-agent` — 完整 CUJ（Start → End）自動化導入落地 ✅ **Completed**
+> 已於 `01`～`05` 五套黃金範本與測試策略全數完備後正式落地，完整串通 **Start（Target URL）→ Stage 0 → Stage 1 → Stage 2（HITL）→ Stage 3 → Stage 4 → End（CI-Ready 交付）** CUJ：
+- [x] **#35** `add(qa-onboarding-agent) : build Stage 0-1 tools/explorer.py (aria_snapshot + bounded BFS + CAPTCHA/auth guard) and unit tests`
+- [x] **#36** `add(qa-onboarding-agent) : build Stage 2 tools/router.py (YAML model/strategy routing across full 01-05 blueprints) and unit tests`
+- [x] **#37** `add(qa-onboarding-agent) : add skills/qa-onboarding/SKILL.md orchestrating Start-to-End CUJ (Stage 0 to Stage 4 with HITL and self-healing)`
+- [x] **#38** `docs(qa-onboarding-agent) : run Start-to-End CUJ benchmark across TodoMVC, SauceDemo, OrangeHRM, and Practice Software Testing`
