@@ -1,0 +1,13 @@
+{
+  "target_url": "https://demo.playwright.dev/todomvc",
+  "profile_resolved": "public-spa",
+  "has_storage_state": false,
+  "captcha_detected": false,
+  "auth_wall_detected": false,
+  "unauthenticated_auth_wall": false,
+  "pages_discovered": 1,
+  "nav_modules_count": 0,
+  "api_endpoints_count": 0,
+  "same_origin_errors_count": 0,
+  "third_party_warnings_count": 0
+}
