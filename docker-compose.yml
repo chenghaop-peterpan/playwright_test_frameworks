@@ -54,3 +54,14 @@ services:
     volumes:
       - ./05-enterprise-multilayer/test-results:/workspace/05-enterprise-multilayer/test-results
       - ./05-enterprise-multilayer/tests/visual/baselines:/workspace/05-enterprise-multilayer/tests/visual/baselines
+
+  qa-onboarding-agent:
+    <<: *playwright-service
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        PROJECT_DIR: qa-onboarding-agent
+    volumes:
+      - ./qa-onboarding-agent/test-results:/workspace/qa-onboarding-agent/test-results
+      - ./qa-onboarding-agent/workspace:/workspace/qa-onboarding-agent/workspace
