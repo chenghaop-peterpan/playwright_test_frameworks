@@ -127,6 +127,9 @@ playwright-architecture-patterns/
 ├── 05-enterprise-multilayer/    # 企業級多層測試平台 (Practice Software Testing)
 ├── qa-onboarding-agent/         # Autonomous QA Onboarding Agent POC（0→1 探勘、路由、黃金範本與 Skill）
 ├── AGENTS.md                    # 給 AI Agent 員工的硬性執行護欄
+├── Dockerfile                   # 參數化 Playwright + uv 隔離映像（依 ARG PROJECT_DIR 建置）
+├── docker-compose.yml           # 01 ~ 05 獨立容器服務（含 ipc: host / shm_size / Volume 掛載）
+├── .dockerignore
 ├── .gitignore
 └── README.md
 ```
@@ -159,24 +162,27 @@ playwright-architecture-patterns/
 
 ---
 
-## Docker 容器化部署策略（Planned）
+## Docker 容器化部署與執行指南（Completed ✅）
 
-為了讓 5 套測試架構在任何作業系統與 CI/CD 環境下都能擁有一致的執行結果，本專案規劃於完成各架構實作後（Phase 6）導入 Docker 容器化執行：
+為了讓 `01` ~ `05` 五套測試架構在任何作業系統與 CI/CD 環境下都能擁有一致的執行結果，本專案已透過參數化 [`Dockerfile`](./Dockerfile)（基於官方 `mcr.microsoft.com/playwright/python:v1.66.1-noble` + `uv sync --frozen`）與 [`docker-compose.yml`](./docker-compose.yml) 完成完全隔離的容器化執行：
 
 - **核心價值**：
-  - **跨平台視覺回歸一致性**：統一在 Linux 容器內執行，消除 Windows / macOS / Linux 字體渲染與抗鋸齒差異，確保 `05-enterprise-multilayer` 的截圖比對（Visual Regression）在本機與 CI 100% 一致。
-  - **零系統依賴摩擦**：基於官方 `mcr.microsoft.com/playwright/python` Image，預載瀏覽器與 Linux 相依函式庫，並與各子專案 `uv.lock` 內的 Playwright 版本對齊。
-- **嚴格維持環境隔離**：
-  - **不將 01 ~ 05 套件混裝於單一虛擬環境**；改採獨立建置（或吃 `ARG PROJECT_DIR` 的參數化 `Dockerfile`）搭配 `uv sync --frozen`，並透過根目錄 `docker-compose.yml` 切分為 5 個獨立 service。
-- **容器執行最佳實踐**：
-  - 啟用 `ipc: host`（或 `shm_size: "2gb"`），避免 Chromium 因預設 64MB `/dev/shm` 空間不足而崩潰。
-  - 掛載各子專案的 `test-results/` Volume，確保容器內測試失敗產生的截圖與 Trace 檔案可直接於本機檢視。
+  - **跨平台視覺回歸一致性**：統一在 Linux 容器內執行，消除 Windows / macOS / Linux 字體渲染差異，確保 `05-enterprise-multilayer` 的截圖比對（Visual Regression）在本機 Docker 與 GitHub Actions CI 100% 一致。
+  - **零系統依賴摩擦**：基底映像已預載 Playwright `1.66.1` 與所有瀏覽器／Linux 相依函式庫，與各子專案 `uv.lock` 完全對齊。
+  - **嚴格環境隔離**：透過 `ARG PROJECT_DIR` 為 `01` ~ `05` 建立各自獨立的 Image 與 `.venv`，搭配 `ipc: host`、`shm_size: "2gb"`、`init: true` 防止 Chromium 記憶體崩潰，並掛載各子專案 `test-results/`（以及 `05` 的 `tests/visual/baselines/`）至本機。
 
-未來容器化完成後的預計執行方式：
+### 常用 Docker Compose 執行指令
 ```bash
-# 獨立執行任一架構的容器化測試
+# 獨立執行任一架構的全套容器化測試（支援直接附加任何 pytest 參數）
 docker compose run --rm 01-feature-based
+docker compose run --rm 02-classic-pom -m "smoke or p0"
+docker compose run --rm 03-vertical-slice -m pim
+docker compose run --rm 04-bdd-pytest
 docker compose run --rm 05-enterprise-multilayer
+
+# 於 Linux 容器內更新並驗證 05 視覺回歸基準圖（直接寫回本機 baselines/）
+docker compose run --rm 05-enterprise-multilayer -m visual --update-snapshots
+docker compose run --rm 05-enterprise-multilayer -m visual
 ```
 
 ---
@@ -409,22 +415,22 @@ flowchart LR
 - [x] **#29** `add(.github/workflows) : add path-filtered CI workflow for 05-enterprise-multilayer`
   - 檔案：`.github/workflows/05-enterprise-multilayer.yml`
 
-### Phase 6: Docker Containerization（容器化部署與跨平台一致性）👉 **Next Up**
-- [ ] **#30** `add(root) : add .dockerignore and parameterized Playwright + uv Dockerfile`
-  - 檔案：`.dockerignore`, `Dockerfile`（基於 `mcr.microsoft.com/playwright/python` + `uv sync --frozen`，依 `ARG PROJECT_DIR` 獨立建置）
-- [ ] **#31** `add(root) : add docker-compose.yml with isolated services for 01 to 05`
-  - 檔案：`docker-compose.yml`（含 `ipc: host` / `shm_size` 與 `test-results/` Volume 掛載）
-  - 驗證：`docker compose run --rm <service>` 各子專案皆可獨立執行通過
-- [ ] **#32** `add(05-enterprise-multilayer) : verify Linux Docker visual regression baselines`
-  - 檔案：`05-enterprise-multilayer/tests/visual/*`（於 Linux 容器內產生並驗證基準圖一致性）
-- [ ] **#33** `add(.github/workflows) : add Dockerized Playwright execution CI check`
+### Phase 6: Docker Containerization（容器化部署與跨平台一致性）
+- [x] **#30** `add(root) : add .dockerignore and parameterized Playwright + uv Dockerfile`
+  - 檔案：`.dockerignore`, `Dockerfile`（基於 `mcr.microsoft.com/playwright/python:v1.66.1-noble` + `uv sync --frozen`，依 `ARG PROJECT_DIR` 獨立建置）
+- [x] **#31** `add(root) : add docker-compose.yml with isolated services for 01 to 05`
+  - 檔案：`docker-compose.yml`（含 `ipc: host`、`shm_size: "2gb"`、`init: true` 與 `test-results/` Volume 掛載）
+  - 驗證：`docker compose run --rm <service>` 已實測通過（`01`、`02`、`03`、`04`、`05`）
+- [x] **#32** `add(05-enterprise-multilayer) : verify Linux Docker visual regression baselines`
+  - 檔案：`05-enterprise-multilayer/tests/visual/baselines/storefront_header.png`（於 Linux 容器內產生並跑通全套 9 passed in 16.60s）
+- [x] **#33** `add(.github/workflows) : add Dockerized Playwright execution CI check`
   - 檔案：`.github/workflows/docker-verify.yml`（驗證 Docker Image 建置與容器內測試）
 
 ### Phase 7: Final Polish
-- [ ] **#34** `docs(root) : finalize README progress checklist, Docker usage, and visual regression notes`
-  - 檔案：`README.md`
+- [x] **#34** `docs(root) : finalize README progress checklist, Docker usage, and visual regression notes`
+  - 檔案：`README.md`, `05-enterprise-multilayer/README.md`, `.github/workflows/05-enterprise-multilayer.yml`
 
-### Phase 8: `qa-onboarding-agent` — 完整 CUJ（Start → End）自動化導入落地（Planned）
+### Phase 8: `qa-onboarding-agent` — 完整 CUJ（Start → End）自動化導入落地 👉 **Next Up**
 > 待 `01`～`05` 五套黃金範本與測試策略全數完善後執行，直接串通 **Start（Target URL）→ Stage 0 → Stage 1 → Stage 2（HITL）→ Stage 3 → Stage 4 → End（CI-Ready 交付）** 完整 CUJ，無需臨時降級未建置範本：
 - [ ] **#35** `add(qa-onboarding-agent) : build Stage 0-1 tools/explorer.py (aria_snapshot + bounded BFS + CAPTCHA/auth guard) and unit tests`
 - [ ] **#36** `add(qa-onboarding-agent) : build Stage 2 tools/router.py (YAML model/strategy routing across full 01-05 blueprints) and unit tests`

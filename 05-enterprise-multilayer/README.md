@@ -110,8 +110,12 @@ uv run --directory 05-enterprise-multilayer pytest -m ui             # 只跑 Ro
 uv run --directory 05-enterprise-multilayer pytest -m e2e            # 只跑精簡 E2E 層
 uv run --directory 05-enterprise-multilayer pytest -m visual         # 只跑視覺回歸層
 
-# 首次於新 OS / Docker 環境產生或更新視覺基準圖（Baseline）
+# 首次或更新 Linux 視覺基準圖（推薦透過 Docker 容器產生，確保本機與 CI 100% 一致）
+docker compose run --rm 05-enterprise-multilayer -m visual --update-snapshots
+docker compose run --rm 05-enterprise-multilayer
+
+# 若於本機原生 OS 更新基準圖
 uv run --directory 05-enterprise-multilayer pytest -m visual --update-snapshots
 ```
 
-> **跨平台視覺回歸注意事項**：Windows 與 Linux 字體渲染存在抗鋸齒差異；CI 預設跑 `-m "not visual"`，將於 **Phase 6（Docker Containerization `#32`）** 統一於 Linux 容器內產生並驗證跨平台一致的視覺基準圖。
+> **跨平台視覺回歸基準圖**：本專案已於 Phase 6（`#32`）透過 Linux Docker（`mcr.microsoft.com/playwright/python:v1.66.1-noble`）產生並驗證標準基準圖 `tests/visual/baselines/storefront_header.png`；建議使用 `docker compose run --rm 05-enterprise-multilayer` 執行視覺回歸，以消除 Windows / macOS 與 Linux CI 的字體渲染差異。

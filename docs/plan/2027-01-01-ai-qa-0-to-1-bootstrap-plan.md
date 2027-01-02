@@ -76,5 +76,5 @@ flowchart TD
   - [x] `03-vertical-slice`（OrangeHRM）→ 已補齊垂直切片、共享 DB 抗污染與慢速 SPA 實戰策略
   - [x] `04-bdd-pytest`（SauceDemo BDD）→ 已完成 Gherkin BDD + POM 並補齊導入取捨策略
   - [x] `05-enterprise-multilayer`（Practice Software Testing）→ 已完成 4 層測試金字塔並定稿完整策略
-- [ ] **Step 8（👉 Next Up — 容器化一致驗證）**：完成 Phase 6～7 Docker 容器化與 Linux 視覺回歸一致性驗證
-- [ ] **Step 9（主線 2 — 補上完整 CUJ：`Start → End` 自動化導入流程）**：於 Phase 8 實作 `qa-onboarding-agent/tools/explorer.py`、`tools/router.py` 與 `skills/qa-onboarding/SKILL.md`，直接對接完備的 `01`～`05` 黃金範本，從 Start（Target URL）到 End（CI-Ready 交付）跑通 4 站端對端 CUJ 驗收
+- [x] **Step 8（已完成 — 容器化一致驗證）**：完成 Phase 6～7 Docker 容器化（`Dockerfile`、`docker-compose.yml`、`docker-verify.yml`）與 Linux 視覺回歸一致性驗證
+- [ ] **Step 9（👉 Next Up — 主線 2：補上完整 CUJ `Start → End` 自動化導入流程）**：於 Phase 8 實作 `qa-onboarding-agent/tools/explorer.py`、`tools/router.py` 與 `skills/qa-onboarding/SKILL.md`，直接對接完備的 `01`～`05` 黃金範本，從 Start（Target URL）到 End（CI-Ready 交付）跑通 4 站端對端 CUJ 驗收
